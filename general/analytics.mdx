@@ -12,24 +12,24 @@ Analytics shows account-level performance for the platforms that expose it.
 
 ## Platforms with analytics
 
-Only 10 of the 34 platforms report analytics back to Postiz. The rest either
+Only 11 of the 34 platforms report account-level analytics back to Postiz. The rest either
 have no analytics API or do not expose one Postiz can use, so they do not
 appear in the left rail here even though they work fine for posting.
 
 {/* GENERATED:analytics */}
 | Platform | Ranges available |
 |---|---|
-| Facebook Page | 7, 30, 90 days |
+| X | 7, 30, 90 days |
+| LinkedIn Page | 7, 30, 90 days |
 | Instagram (Facebook Business) | 7, 30 days |
 | Instagram (Standalone) | 7, 30 days |
-| LinkedIn Page | 7, 30, 90 days |
-| TikTok | 7, 30 days |
-| TikTok Business | 7, 30 days |
+| Facebook Page | 7, 30, 90 days |
+| Threads | 7, 30 days |
 | YouTube | 7, 30, 90 days |
 | Google My Business | 7, 30, 90 days |
+| TikTok | 7, 30 days |
+| TikTok Business | 7, 30 days |
 | Pinterest | 7, 30, 90 days |
-| Threads | 7, 30 days |
-| X | 7, 30, 90 days |
 {/* /GENERATED:analytics */}
 
 <Note>
@@ -46,7 +46,7 @@ send on the day.
 | Platform | Typical metrics |
 |---|---|
 | Facebook Page | Page impressions, post engagement, followers, media views |
-| Instagram | Followers, reach, likes, views, comments, shares, saves, replies |
+| Instagram | Followers, reach, likes, views, comments, shares, saves, replies, reposts, interactions, accounts engaged, split by content type and by followers |
 | LinkedIn Page | Page views, clicks, shares, engagement, comments, organic and paid followers |
 | TikTok | Followers, following, total likes, video count, views, recent likes, recent comments, recent shares |
 | YouTube | Estimated minutes watched, average view duration and percentage, subscribers gained and lost, likes |
@@ -67,26 +67,77 @@ platforms report them:
 |---|
 | X |
 | LinkedIn Page |
+| Reddit |
 | Instagram (Facebook Business) |
 | Instagram (Standalone) |
 | Facebook Page |
 | Threads |
 | YouTube |
-| Google My Business |
 | TikTok |
 | TikTok Business |
 | Pinterest |
-| Dribbble |
+| Mastodon |
+| Bluesky |
+| Lemmy |
+| Farcaster |
+| VK |
+| Dev.to |
+| Hashnode |
+| ListMonk |
+| Tumblr |
 {/* /GENERATED:post-analytics */}
 
-Dribbble appears here but not in the account-level table above: it reports
-per-post metrics only.
+Instagram picks the metrics by media type:
 
-## Reading the cards
+| Media | Metrics |
+|---|---|
+| Reel | Views, reach, likes, comments, saves, shares, reposts, interactions, average seconds watched, minutes watched, skip rate |
+| Post or carousel | Views, reach, likes, comments, saves, shares, reposts, interactions, follows, profile visits |
+| Story | Views, reach, shares, replies, interactions, follows, profile visits, story navigation |
 
-Each metric is a card with a sparkline, a total for the period, and a trend
-indicator against the previous period of the same length. Changing the range
-recalculates both.
+Instagram keeps Story metrics for 24 hours only, and returns none for a Story
+seen by fewer than 5 accounts.
+
+The other platforms report their engagement counts, such as likes, reposts,
+replies and views where the platform exposes them. A few need something on
+the platform side:
+
+- **Mastodon:** statistics come from the public post, so an instance that
+  requires a login to read posts shows none.
+- **Reddit:** a channel connected before July 2024 was not granted the
+  permission to read posts. Reconnect it to see its statistics.
+- **ListMonk:** the API user's role needs permission to view campaigns
+  (`campaigns:get` or `campaigns:get_all`), not only to manage them.
+
+## Reading the page
+
+The top of the page names the channel and the exact dates, with a switch for
+the ranges the platform supports.
+
+Under it are up to five headline numbers. A number with a value for every day
+is a button: click it to draw it in the chart below. Each number says what it
+compares to:
+
+- **The previous period** of the same length, as a green or red change, on
+  Facebook Page, Threads, YouTube and LinkedIn Page.
+- **Otherwise** what the number is: the daily average, the latest value, or
+  the biggest part of its split.
+
+The chart shows the selected number day by day, with its average as a dashed
+line and its peak day.
+
+When the platform splits a metric, the split gets its own panel, one per kind
+of split (content type, audience, reaction), with a toggle between the
+metrics it splits. A split of up to four parts is a bar with each part's
+share. A longer one is a ranked list.
+
+Everything else is under **More metrics**. **Top posts** lists the channel's
+latest published posts of the period, up to 10, with their numbers, sortable
+by any of them.
+
+On a post's statistics, Facebook splits reactions by type and clicks by click
+type, and Instagram splits a post's profile activity and a Story's navigation
+by action.
 
 ## When a chart is empty
 

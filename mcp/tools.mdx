@@ -370,6 +370,13 @@ An object with an `analytics` array. Each item is one metric:
 | `label` | string | The metric name (e.g. `Follower Count`, `Reach`) |
 | `percentageChange` | number | Change over the period. It is `0` when the platform does not provide one, so `0` does not always mean no change |
 | `data` | array | Data points, each with a `total` (string) and a `date` |
+| `average` | boolean | Optional. `true` for a rate or an average: average the data points instead of adding them up |
+| `breakdowns` | array | Optional. The total split by a dimension, each with a `label` (for example `Content type`) and `values` of `label` and `total` (string) |
+| `total` | string | Optional. The value for the whole period: the sum of the data points, their average, or the latest one, as `aggregation` says |
+| `aggregation` | string | Optional. `sum` (the default), `average` for daily unique counts such as reach, or `latest` for levels such as total followers |
+| `previous` | object | Optional. The same metric over the previous period of the same length, with `total`, `from` and `to`, when the platform can load it |
+| `ratio` | boolean | Optional. `true` when the values are 0-1 ratios (0.15 means 15%) |
+| `notDaily` | boolean | Optional. `true` when the data points are not one per day (a start and an end value): use `total` |
 
 The data is loaded from the platform and kept for up to an hour, so a second call within the hour returns the same numbers. An empty `analytics` array means the platform has no analytics, returned nothing for the period, or the channel has to be reconnected. An unknown channel ID returns `{ errors: string }`.
 
@@ -390,7 +397,7 @@ Get the analytics of one published post, for example views, likes and comments. 
 
 **Returns:**
 
-An object with an `analytics` array, in the same shape as `integrationAnalyticsTool`: each item has a `label`, a `percentageChange` and a `data` array of `total` and `date` points.
+An object with an `analytics` array, in the same shape as `integrationAnalyticsTool`: each item has a `label`, a `percentageChange` and a `data` array of `total` and `date` points. An item with `average: true`, such as an Instagram Reel's skip rate or a Reddit upvote ratio, is a rate: average its points instead of adding them up. An item can also have `breakdowns`, the same split as in `integrationAnalyticsTool`, for example an Instagram post's profile activity by action.
 
 An empty `analytics` array means the post was not found, was not published yet, the platform has no post analytics, returned nothing for the period, or the channel has to be reconnected. If the post is published but Postiz does not know its ID on the platform, the tool returns `{ errors: string }`: link the post from its statistics in the Postiz app first.
 

@@ -4191,6 +4191,78 @@
           "percentageChange": {
             "type": "number",
             "description": "Percentage change over the selected period"
+          },
+          "average": {
+            "type": "boolean",
+            "description": "Present and true when the data points should be averaged over the period instead of added up, such as a rate (Skip Rate, Upvote Ratio) or an average duration"
+          },
+          "breakdowns": {
+            "type": "array",
+            "description": "Present when the platform splits the metric total by a dimension, such as content type or reaction",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "What the metric is split by (e.g. Content type)"
+                },
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "description": "The part (e.g. Reels)"
+                      },
+                      "total": {
+                        "type": "string",
+                        "description": "The value of this part"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "total": {
+            "type": "string",
+            "description": "The metric value for the whole period: the sum of the data points, their average, or the latest one, as `aggregation` says"
+          },
+          "aggregation": {
+            "type": "string",
+            "enum": [
+              "sum",
+              "average",
+              "latest"
+            ],
+            "description": "How the data points make the period value. `sum` when missing; `average` for daily unique counts such as reach; `latest` for levels such as total followers"
+          },
+          "previous": {
+            "type": "object",
+            "description": "Present when the platform can load the previous period of the same length: the same metric over it",
+            "properties": {
+              "total": {
+                "type": "string",
+                "description": "The value over the previous period"
+              },
+              "from": {
+                "type": "string",
+                "description": "First day of the previous period (YYYY-MM-DD)"
+              },
+              "to": {
+                "type": "string",
+                "description": "Last day of the previous period (YYYY-MM-DD)"
+              }
+            }
+          },
+          "ratio": {
+            "type": "boolean",
+            "description": "Present and true when the values are 0-1 ratios (0.15 means 15%)"
+          },
+          "notDaily": {
+            "type": "boolean",
+            "description": "Present and true when the data points are not one per day (for example a start and an end value): read `total` instead of charting them"
           }
         }
       },

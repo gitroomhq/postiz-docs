@@ -53,6 +53,7 @@ It is the same link as the [Connect Channel (Link)](/public-api/integrations/con
 |-------|------|----------|-------------|
 | `platform` | string | Yes | Platform identifier (e.g., `x`, `linkedin`, `youtube`). Only platforms that connect through a sign-in redirect, see [supported platforms](/public-api/integrations/connect-link#supported-platforms) |
 | `redirectUrl` | string | No | Where the browser is sent once the channel is connected. Must use `http` or `https` and cannot contain a `#fragment` |
+| `allowMultiple` | boolean | No | Lets the user pick several pages, accounts or locations with one sign-in on Facebook, Instagram, LinkedIn Page and Google My Business. Other platforms ignore it. Defaults to `false` |
 
 **Returns:**
 

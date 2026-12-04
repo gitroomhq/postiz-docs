@@ -63,7 +63,7 @@ It is the same link as the [Connect Channel (Link)](/public-api/integrations/con
 
 If the link cannot be created, returns `{ errors: string }` with the reason (e.g., a `redirectUrl` that is refused, or a platform that needs an API key, an instance URL, a wallet or the browser extension, which is connected from the Postiz app instead).
 
-It cannot reconnect a channel that is already connected. On Postiz Cloud the plan's channel limit is checked when the user continues from the page, not when the link is created.
+It cannot point at a specific existing channel to reconnect it, but a page the user picks that is already a channel of the workspace is reconnected instead of added again. On Postiz Cloud the plan's channel limit is checked when the user continues from the page, not when the link is created.
 
 ---
 

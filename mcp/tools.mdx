@@ -53,6 +53,7 @@ It is the same link as the [Connect Channel (Link)](/public-api/integrations/con
 |-------|------|----------|-------------|
 | `platform` | string | Yes | Platform identifier (e.g., `x`, `linkedin`, `youtube`). Only platforms that connect through a sign-in redirect, see [supported platforms](/public-api/integrations/connect-link#supported-platforms) |
 | `redirectUrl` | string | No | Where the browser is sent once the channel is connected. Must use `http` or `https` and cannot contain a `#fragment` |
+| `allowMultiple` | boolean | No | Lets the user pick several pages, accounts or locations with one sign-in on Facebook, Instagram, LinkedIn Page and Google My Business. Other platforms ignore it. Defaults to `false` |
 
 **Returns:**
 
@@ -62,7 +63,7 @@ It is the same link as the [Connect Channel (Link)](/public-api/integrations/con
 
 If the link cannot be created, returns `{ errors: string }` with the reason (e.g., a `redirectUrl` that is refused, or a platform that needs an API key, an instance URL, a wallet or the browser extension, which is connected from the Postiz app instead).
 
-It cannot reconnect a channel that is already connected. On Postiz Cloud the plan's channel limit is checked when the user continues from the page, not when the link is created.
+It cannot point at a specific existing channel to reconnect it, but a page the user picks that is already a channel of the workspace is reconnected instead of added again. On Postiz Cloud the plan's channel limit is checked when the user continues from the page, not when the link is created.
 
 ---
 

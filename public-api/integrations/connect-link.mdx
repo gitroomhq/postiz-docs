@@ -29,7 +29,7 @@ Send the person to `url`. It points at the frontend of the Postiz instance you c
 
 1. A Postiz page titled "Postiz wants to connect to your LinkedIn", with the name of the platform you asked for. It tells them to continue only if they trust whoever sent the link, that Postiz will be able to schedule and publish posts on the account, and that the account is added to a Postiz workspace and managed from there. When you passed a `redirectUrl`, it also names the website they are sent to afterwards.
 2. After they press **Continue**, the platform's own sign-in and approval screen.
-3. On platforms where one login manages several pages or channels, a Postiz screen to pick what to connect. On Facebook, Instagram (connected through Facebook Business), LinkedIn Page and Google My Business they can pick several pages, accounts or locations at once, up to the channels left in the plan. Pages that are already channels of the workspace can be picked again to reconnect them, and do not use up one of those channels. On YouTube and Tumblr they pick one.
+3. On platforms where one login manages several pages or channels, a Postiz screen to pick what to connect. They pick one, unless you passed `"allowMultiple": true`: then on Facebook, Instagram (connected through Facebook Business), LinkedIn Page and Google My Business they can pick several pages, accounts or locations at once, up to the channels left in the plan. Pages that are already channels of the workspace can be picked again to reconnect them, and do not use up one of those channels. YouTube and Tumblr ignore `allowMultiple` and always pick one.
 
 Nothing is connected if they close the page before approving on the platform.
 

@@ -262,6 +262,11 @@
                     "type": "string",
                     "format": "uri",
                     "description": "Where the person is sent once the channel is connected. An http or https URL without a fragment. When omitted, they stay on Postiz."
+                  },
+                  "allowMultiple": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Lets the person pick several pages, accounts or locations with one sign-in, up to the channels left in the plan. Pages that are already channels of the workspace can be picked again to reconnect them and do not use up one of those channels. Applies to Facebook, Instagram (connected through Facebook Business), LinkedIn Page and Google My Business; other platforms ignore it."
                   }
                 },
                 "required": [
@@ -296,7 +301,7 @@
             }
           },
           "400": {
-            "description": "Integration not allowed, an integration that cannot be connected with a link, or an invalid redirectUrl"
+            "description": "Integration not allowed, an integration that cannot be connected with a link, an invalid redirectUrl, or an allowMultiple that is not a boolean"
           },
           "402": {
             "description": "The plan has no channels left"

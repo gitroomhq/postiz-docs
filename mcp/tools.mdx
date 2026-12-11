@@ -200,6 +200,10 @@ To schedule multiple posts (e.g., 20 posts across different days), add multiple 
 | `integrationName` | string | Display name of the channel |
 | `platform` | string | Platform identifier (e.g., `x`, `linkedin`, `facebook`) |
 | `integrationPicture` | string \| null | URL of the channel's profile picture, `null` when it has none |
+| `publishDate` | string | UTC datetime the post is scheduled for |
+| `type` | string | `draft`, `schedule`, or `now`, as requested |
+| `content` | string | The content of the post (without its comments) |
+| `attachments` | array | The media of the post, as sent |
 
 If validation fails, returns `{ errors: string }` with details about what went wrong (e.g., content exceeds character limit).
 

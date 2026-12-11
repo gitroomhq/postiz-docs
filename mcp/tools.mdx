@@ -395,7 +395,7 @@ The data is loaded from the platform and kept for up to an hour, so a second cal
 Like `triggerTool`, this tool is not marked read-only: when the channel's access token has expired it is refreshed first, and the channel is marked as needing to be reconnected if that fails. MCP clients may therefore ask for approval before each call.
 
 <Note>
-Clients that support MCP Apps render a widget for this tool like the analytics page of the Postiz app: a tile per metric with its change against the previous period, a chart of the selected metric, and the metric splits. It asks ChatGPT to open it full screen, and Claude to show it in the side panel.
+Clients that support MCP Apps render a widget for this tool like the analytics page of the Postiz app: a tile per metric with its change against the previous period, a chart of the selected metric, and the metric splits. A post's analytics are usually lifetime totals, which have no chart.
 </Note>
 
 ---

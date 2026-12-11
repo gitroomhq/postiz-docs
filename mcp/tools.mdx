@@ -196,8 +196,15 @@ To schedule multiple posts (e.g., 20 posts across different days), add multiple 
 |-------|------|-------------|
 | `postId` | string | The created post ID |
 | `integration` | string | The integration it was posted to |
+| `previewUrl` | string | Public preview page of the created post |
+| `integrationName` | string | Display name of the channel |
+| `platform` | string | Platform identifier (e.g., `x`, `linkedin`, `facebook`) |
 
 If validation fails, returns `{ errors: string }` with details about what went wrong (e.g., content exceeds character limit).
+
+<Note>
+Clients that support MCP Apps render a widget for this tool that lists the created posts by day, with their channel, text and first picture. Clicking a post opens its preview page.
+</Note>
 
 ---
 
@@ -228,6 +235,10 @@ An object with a `posts` array. Each item has:
 | `integrationId` | string | ID of the channel the post is scheduled to |
 | `platform` | string | Platform identifier (e.g., `x`, `linkedin`, `facebook`) |
 | `integrationName` | string | Display name of the channel |
+
+<Note>
+Clients that support MCP Apps render a widget for this tool that lists the posts by day, with their channel, state and text. Clicking a post opens its preview page.
+</Note>
 
 ---
 
@@ -383,6 +394,10 @@ The data is loaded from the platform and kept for up to an hour, so a second cal
 
 Like `triggerTool`, this tool is not marked read-only: when the channel's access token has expired it is refreshed first, and the channel is marked as needing to be reconnected if that fails. MCP clients may therefore ask for approval before each call.
 
+<Note>
+Clients that support MCP Apps render a widget for this tool like the analytics page of the Postiz app: a tile per metric with its change against the previous period, a chart of the selected metric, and the metric splits. It asks ChatGPT to open it full screen, and Claude to show it in the side panel.
+</Note>
+
 ---
 
 ## postAnalyticsTool
@@ -403,6 +418,10 @@ An object with an `analytics` array, in the same shape as `integrationAnalyticsT
 An empty `analytics` array means the post was not found, was not published yet, the platform has no post analytics, returned nothing for the period, or the channel has to be reconnected. If the post is published but Postiz does not know its ID on the platform, the tool returns `{ errors: string }`: link the post from its statistics in the Postiz app first.
 
 This tool is not marked read-only for the same reason as `integrationAnalyticsTool`, so MCP clients may ask for approval before each call.
+
+<Note>
+Clients that support MCP Apps show the result in the same analytics widget as `integrationAnalyticsTool`.
+</Note>
 
 ---
 

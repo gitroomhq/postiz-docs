@@ -41,6 +41,14 @@ You can get your API key from the Postiz Settings page.
 OAuth2 credentials take priority over the API key when both are present.
 </Note>
 
+## Where credentials live
+
+Both methods apply only to the machine or session the CLI runs in: the saved login is a file in that environment's home directory, and `POSTIZ_API_KEY` is a variable of that environment. A new, cloud, sandboxed or scheduled session of an AI agent starts without them unless they are configured there. For a scheduled or unattended run, set `POSTIZ_API_KEY` in that task's environment.
+
+<Note>
+Signing in to the Postiz MCP server or connector does not authenticate the CLI. When `postiz auth:status` prints `Not authenticated`, the CLI found no saved login and no `POSTIZ_API_KEY` in its environment. It does not mean your API key or your connector expired.
+</Note>
+
 ## Environment Variables
 
 | Variable | Required | Default | Description |

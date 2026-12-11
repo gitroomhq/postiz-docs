@@ -10,6 +10,14 @@ icon: 'x-twitter'
 Watch the YouTube Tutorial: [https://m.youtube.com/watch?si=swqzAXiSTFOXZiFo&v=3WneMPnOu88](https://m.youtube.com/watch?si=swqzAXiSTFOXZiFo&v=3WneMPnOu88)
 </Note>
 
+<Warning>
+X has two kinds of developer apps, and Postiz must be told which one you have.
+Open your app in the X developer console and look at the "Keys & Tokens" tab:
+
+- If it shows an "OAuth 2.0 keys" section with a `Client ID` and a `Client Secret`, and says OAuth 1.0a is not available for your app, follow [OAuth 2.0 apps](#oauth-2-0-apps) below. Every newly created X app is of this kind.
+- Otherwise your app uses OAuth 1.0a: follow the steps on this page as they are, and do not set the OAuth 2.0 variables.
+</Warning>
+
 X is a bit different.
 
 They created an oAuth2 flow, but it works only with Twitter v2 API.
@@ -68,9 +76,47 @@ X_API_SECRET=""
   </Step>
 </Steps>
 
+## OAuth 2.0 apps
+
+Use this section instead of the steps above if your X app only offers OAuth 2.0 (see the top of this page).
+
+<Steps>
+  <Step title="Set up user authentication">
+    In the "Keys & Tokens" tab of your app, click "Set up" next to "User authentication settings".
+
+    - In the App Permission set it to `Read and Write`
+    - In the Type of App set it to `Web App, Automated App or Bot` (confidential client)
+    - In the App Info set the `Callback URI / Redirect URL` to the same Redirect URI as in the "Configure OAuth2 Redirect URI" step above
+    - Fill in the `Website URL`
+
+    <Note>
+    If X refuses the form with "url contains malware URL", try another `Website URL`.
+    </Note>
+  </Step>
+
+  <Step title="Copy your OAuth 2.0 keys">
+    Save it and copy the `Client ID` and `Client Secret` (the secret is shown once).
+
+    Open .env file and add the following:
+
+```env
+X_OAUTH_VERSION="2"
+X_CLIENT_ID=""
+X_CLIENT_SECRET=""
+```
+
+    `X_API_KEY` and `X_API_SECRET` are not needed for an OAuth 2.0 app.
+  </Step>
+</Steps>
+
+<Warning>
+If your X app still works with OAuth 1.0a, you don't need any of this: leave `X_OAUTH_VERSION`, `X_CLIENT_ID` and `X_CLIENT_SECRET` unset.
+If you switch such an app to OAuth 2.0 anyway, expect to reconnect every X channel in Postiz.
+</Warning>
+
 ## Optional environment variables
 
-- `X_URL`: override the X API base URL (e.g. for self-hosted X-compatible APIs).
+- `X_URL`: use this address instead of `FRONTEND_URL` as the base of the Redirect URI that Postiz sends to X. The Redirect URI set in your X app must be `X_URL` + `/integrations/social/x`.
 - `DISABLE_X_ANALYTICS=true`: skip the analytics fetch on the X channel page. Useful if your X plan doesn't include analytics access and the failed call is noisy.
 - `STRIP_LINKS_FROM_X_POSTS=true`: automatically remove URLs from post text before publishing. Some accounts see better reach with no links; this enforces it globally.
 

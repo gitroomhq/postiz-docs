@@ -3366,6 +3366,10 @@
           "made_with_ai": {
             "type": "boolean",
             "description": "Label the post as AI-generated (Instagram shows the AI info label)"
+          },
+          "paid_partnership": {
+            "type": "boolean",
+            "description": "Add the Paid partnership label. Only for 'instagram' (Facebook Business-linked) channels; ignored for 'instagram-standalone'. Requires branded content tools on the Instagram account"
           }
         }
       },

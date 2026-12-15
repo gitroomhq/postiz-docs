@@ -87,6 +87,7 @@
                     "picture": "https://uploads.postiz.com/avatar.jpg",
                     "disabled": false,
                     "profile": "nevodavid",
+                    "reconnectSuggested": false,
                     "customer": {
                       "id": "customer-id",
                       "name": "My Company"
@@ -2874,6 +2875,10 @@
           "profile": {
             "type": "string",
             "description": "Profile handle/username"
+          },
+          "reconnectSuggested": {
+            "type": "boolean",
+            "description": "True when the channel works but reconnecting it adds features released after it was connected. It keeps posting as it is; open the Postiz calendar and click the reconnect marker on the channel's avatar to see what a reconnect adds"
           },
           "customer": {
             "type": "object",

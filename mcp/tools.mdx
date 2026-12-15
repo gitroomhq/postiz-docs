@@ -22,6 +22,7 @@ List all connected social media accounts (channels) for your organization.
 | `name` | string | Display name of the account |
 | `picture` | string | Profile picture URL |
 | `platform` | string | Platform identifier (e.g., `x`, `linkedin`, `facebook`) |
+| `reconnectSuggested` | boolean | `true` when the channel works but reconnecting it adds features released after it was connected. It keeps posting as it is; the user can see what a reconnect adds by clicking the reconnect marker on the channel's avatar in the Postiz calendar |
 | `customer` | object | The group (customer) this channel belongs to, as `{ id, name }`, omitted if the channel is not assigned to a group |
 
 ---

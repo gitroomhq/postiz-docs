@@ -3027,6 +3027,12 @@
             "description": "For posts in the ERROR state, the error message reported by the platform when it rejected the post (the same message shown in the calendar tooltip). `null` when the post did not fail or no platform message is available.",
             "example": "Account banned from posting, please check TikTok account status"
           },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "description": "Something the user should know about a published post (the same message shown on the post in the calendar). For example, Reddit can publish an image or video post without returning its link: `releaseURL` then points to the subreddit and the post's comments are not posted. `null` otherwise.",
+            "example": "Reddit published this post but did not tell us its link, so it links to the subreddit and any comments were not posted."
+          },
           "integration": {
             "type": "object",
             "properties": {

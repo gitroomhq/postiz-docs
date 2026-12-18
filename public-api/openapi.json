@@ -3323,6 +3323,11 @@
           "carousel_name": {
             "type": "string",
             "description": "Name for the carousel document"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Link to attach as a preview card (image, title, description from the page). Used only for posts without media"
           }
         }
       },

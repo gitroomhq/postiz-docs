@@ -125,6 +125,7 @@ Each item in `dataSchema`:
 - List LinkedIn pages you manage
 - Get Facebook page options
 - Search Instagram audio (`audioSearch`) to attach to a Reel, only on Facebook Business-linked Instagram channels
+- Look up an Instagram Business or Creator account by its exact username (`mention`) to tag it, only on Facebook Business-linked Instagram channels, see [Mentioning an Account](/public-api/providers/instagram#mentioning-an-account)
 
 ---
 
@@ -175,6 +176,7 @@ Content must be HTML with these allowed tags only:
 | `<strong>` | Bold text |
 | `<u>` | Underlined text |
 | `<ul>`, `<li>` | Lists |
+| `<span>` | Only for a mention, in the exact format a channel's `mention` tool gives, see [LinkedIn](/public-api/providers/linkedin#mentioning-a-company-page) and [Instagram](/public-api/providers/instagram#mentioning-an-account) |
 
 <Warning>
 You cannot combine `<u>` and `<strong>` in the same element. Each line of text must be wrapped in `<p>` tags.

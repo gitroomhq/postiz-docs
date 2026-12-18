@@ -138,6 +138,44 @@ smaller than what you see in the Instagram app.
 
 ---
 
+## Mentioning an Account
+
+To tag an account on an `instagram` (Facebook Business) channel, look it up by its exact
+username with the [trigger endpoint](/public-api/integrations/trigger) and the `mention` tool:
+
+```bash
+curl -X POST https://api.postiz.com/public/v1/integration-trigger/{integrationId} \
+  -H "Authorization: your-api-key" \
+  -H "Content-Type: application/json" \
+  -d '{"methodName": "mention", "data": {"query": "natgeo"}}'
+```
+
+The response contains `{ output: [{ id, label, image, doNotCache }] }`, where `id` is the
+username, or an empty array when the account can't be found from this channel. Put the
+result in the post content as a span:
+
+```html
+<p>Shot with <span data-mention-id="{id}" data-mention-label="{label}">@{label}</span></p>
+```
+
+The mention is published as `@username`, which Instagram shows as a link to the account.
+
+<Note>
+Supported: Business and Creator accounts, looked up by their exact username, mentioned in
+the caption of an image or video post, a carousel or a Reel, and in comments.
+
+Not supported:
+- Stories: the mention does not appear in the published Story.
+- Personal accounts: the lookup returns an empty array.
+- Channels connected by someone whose access to the Facebook Page comes through Business
+  Manager: the lookup returns an empty array.
+- `instagram-standalone` channels: there is no `mention` tool.
+
+A plain `@username` written in the content is published as typed, without a lookup.
+</Note>
+
+---
+
 ## Complete Example
 
 ### Feed Post

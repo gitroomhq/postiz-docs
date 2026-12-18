@@ -46,14 +46,14 @@ List all groups (customers) for your organization. Use a group's `id` with `inte
 
 Get a link for connecting a new social media account. The link opens a Postiz page that explains what connecting the account means, and the user continues from there to the platform to sign in and approve. The channel is added only after they finish, and then shows up in `integrationList`. The link works for one hour.
 
-It is the same link as the [Connect Channel (Link)](/public-api/integrations/connect-link) API endpoint. With a `redirectUrl` the browser is sent there once the channel is connected, see [where they land afterwards](/public-api/integrations/connect-link#where-they-land-afterwards). Without one, a user who is signed in to Postiz lands on their calendar.
+It is the same link as the [Connect Channel (Link)](/public-api/integrations/connect-link) API endpoint. With a `redirectUrl` the browser is sent there once the channel is connected, or with the reason when connecting fails, see [where they land afterwards](/public-api/integrations/connect-link#where-they-land-afterwards). Without one, a user who is signed in to Postiz lands on their calendar.
 
 **Parameters:**
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `platform` | string | Yes | Platform identifier (e.g., `x`, `linkedin`, `youtube`). Only platforms that connect through a sign-in redirect, see [supported platforms](/public-api/integrations/connect-link#supported-platforms) |
-| `redirectUrl` | string | No | Where the browser is sent once the channel is connected. Must use `http` or `https` and cannot contain a `#fragment` |
+| `redirectUrl` | string | No | Where the browser is sent once the channel is connected, or with the reason when connecting fails. Must use `http` or `https` and cannot contain a `#fragment` |
 | `allowMultiple` | boolean | No | Lets the user pick several pages, accounts or locations with one sign-in on Facebook, Instagram, LinkedIn Page and Google My Business. Other platforms ignore it. Defaults to `false` |
 
 **Returns:**

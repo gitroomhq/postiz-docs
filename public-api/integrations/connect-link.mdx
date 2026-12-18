@@ -42,12 +42,21 @@ With a `redirectUrl`, the browser is sent there once the channel is connected, w
 | `added` | The integration identifier, for example `linkedin` |
 | `msg` | A short status text, `Channel Updated` or `Channel Added`. When some of several picked pages could not be added, it says how many were added and why the first one failed, for example `2 of 3 channels added, ...` |
 
+When connecting fails, the person sees the reason on Postiz for a few seconds, and the browser is then sent to the `redirectUrl` with:
+
+| Parameter | Value |
+|---|---|
+| `failed` | The integration identifier, for example `instagram-standalone` |
+| `msg` | The reason shown to the person, for example `Not enough scopes, when choosing a provider, please add all the scopes` when they did not approve every permission, `Authentication failed` when they cancelled or denied on the platform, or `Channel setup cancelled` when they left the page picker |
+
+A person who cancels on the platform's own screen is redirected with `failed` only when the platform sends them back to Postiz. Instagram (Standalone) does not: its Cancel opens Instagram's settings instead, so nothing reaches the `redirectUrl`.
+
 A `redirectUrl` that already has a query string keeps it. The URL must use `http` or `https` and cannot contain a `#fragment`.
 
-Without a `redirectUrl`, a person who is signed in to Postiz lands on their calendar. Anyone else sees a confirmation that the channel is connected and that they can close the window.
+Without a `redirectUrl`, a person who is signed in to Postiz lands on their calendar. Anyone else sees a confirmation that the channel is connected and that they can close the window. When connecting fails, they see the reason on Postiz, and a person who is signed in then lands on their calendar.
 
 <Warning>
-The query parameters arrive through the person's browser, so they can be forged. A failed connection does not redirect at all: the person sees the error on Postiz. The redirect does not say which channels were added. Confirm the result with [List Integrations](/public-api/integrations/list) before treating the account as connected.
+The query parameters arrive through the person's browser, so they can be forged. The redirect does not say which channels were added. Confirm the result with [List Integrations](/public-api/integrations/list) before treating the account as connected.
 </Warning>
 
 ## Supported platforms

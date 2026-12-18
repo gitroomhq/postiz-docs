@@ -262,7 +262,7 @@
                   "redirectUrl": {
                     "type": "string",
                     "format": "uri",
-                    "description": "Where the person is sent once the channel is connected. An http or https URL without a fragment. When omitted, they stay on Postiz."
+                    "description": "Where the person is sent once the channel is connected, or with the reason when connecting fails. An http or https URL without a fragment. When omitted, they stay on Postiz."
                   },
                   "allowMultiple": {
                     "type": "boolean",

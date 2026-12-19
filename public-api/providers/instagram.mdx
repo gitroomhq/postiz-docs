@@ -165,7 +165,11 @@ curl -X POST https://api.postiz.com/public/v1/integration-trigger/{integrationId
 |-----------|-------------|
 | `q` | Place name to search for |
 
-The response contains `{ output: [{ id, name, address }] }`. Pass the chosen
+The response contains `{ output: [{ id, name, address }] }`. An empty `output`
+means no Facebook Page with an address matches the query. On a self-hosted
+Postiz the search also stays empty until your Meta app has the
+"Page Public Metadata Access" feature (see the
+[self-host Instagram guide](/self-host/providers/instagram)). Pass the chosen
 `id` into `settings.location.id`:
 
 ```json

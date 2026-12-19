@@ -42,6 +42,7 @@ Use `__type: "instagram"` for Facebook Business-linked accounts and `__type: "in
 | `made_with_ai` | `boolean` | No | Label the post as AI-generated. Defaults to `false` |
 | `paid_partnership` | `boolean` | No | Add the "Paid partnership" label. Facebook Business-linked accounts only. Defaults to `false` |
 | `audio` | `object` | No | Audio to attach to a Reel (single video only) |
+| `location` | `object` | No | Place to tag as the post location (posts, carousels and Reels). Facebook Business-linked accounts only |
 
 Alt text is not a setting: set [`alt`](/public-api/posts/create#image-alt-text-alt) on the media object in `image`. Instagram receives it as `alt_text` on images (single images and carousel items, up to 1000 characters); it is not sent for videos or stories.
 
@@ -130,6 +131,62 @@ curl -X POST https://api.postiz.com/public/v1/integration-trigger/{integrationId
 
 The response contains `{ output: [{ id, title, artist, image, duration, previewUrl }] }`.
 Pass the chosen `id` into `settings.audio.id`.
+
+### `location`
+
+Tag a location on a post, carousel or Reel. The place is a Facebook Page with
+an address, passed to Instagram as the
+[`location_id` container parameter](https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media#creating).
+
+<Warning>
+Locations are not supported on Stories: setting `location` with
+`post_type: "story"` fails validation. They are not available on
+`instagram-standalone` channels either (the place search requires Facebook
+Login).
+</Warning>
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `id` | `string` | Yes | The Facebook Page id of the place |
+| `name` | `string` | No | Place name (display only) |
+| `address` | `string` | No | Place address (display only) |
+
+To find places, use the [trigger endpoint](/public-api/integrations/trigger)
+with the `locationSearch` tool:
+
+```bash
+curl -X POST https://api.postiz.com/public/v1/integration-trigger/{integrationId} \
+  -H "Authorization: your-api-key" \
+  -H "Content-Type: application/json" \
+  -d '{"methodName": "locationSearch", "data": {"q": "Guggenheim"}}'
+```
+
+| Parameter | Description |
+|-----------|-------------|
+| `q` | Place name to search for |
+
+The response contains `{ output: [{ id, name, address }] }`. An empty `output`
+means no Facebook Page with an address matches the query. On a self-hosted
+Postiz the search also stays empty until your Meta app has the
+"Page Public Metadata Access" feature (see the
+[self-host Instagram guide](/self-host/providers/instagram)). Pass the chosen
+`id` into `settings.location.id`:
+
+```json
+{
+  "settings": {
+    "__type": "instagram",
+    "post_type": "post",
+    "location": {
+      "id": "7640348500",
+      "name": "Solomon R. Guggenheim Museum"
+    }
+  }
+}
+```
+
+A Page without an address is rejected by Instagram when the post is published,
+and the post fails with "The Instagram location is not valid".
 
 <Note>
 Only audio authorized for third-party use is returned, so the catalog can be

@@ -65,6 +65,32 @@ MASTODON_URL="https://mastodon.social" # Change this if connecting to a differen
 
 ## Troubleshooting
 
+### "Client authentication failed" on the Mastodon page
+
+After you pick Mastodon in the channel list, Mastodon shows `Client authentication failed due to unknown client, no client authentication included, or unsupported authentication method.` instead of its login or authorization page.
+
+**Cause:** Mastodon does not know the client id it received. Postiz builds the authorization link from `MASTODON_CLIENT_ID`, and when that variable is missing on the backend the link carries `client_id=undefined`.
+
+**Fix**
+
+1. Look at the address of the Mastodon page. If it contains `client_id=undefined`, the backend has no `MASTODON_CLIENT_ID`.
+2. Set `MASTODON_CLIENT_ID` and `MASTODON_CLIENT_SECRET` as described above, then restart Postiz.
+3. If the address contains a client id, confirm that the client was registered on the instance `MASTODON_URL` points to. A client id is only valid on the instance that issued it.
+
+### "The requested scope is invalid" on the Mastodon page
+
+Mastodon shows `The requested scope is invalid, unknown, or malformed.` instead of its authorization page.
+
+**Cause:** Postiz asks for exactly `write:statuses`, `write:media` and `profile`. A client that was registered with the top-level `write` scope instead of the two granular ones is refused. This happens when the client is created in Mastodon's web interface (Preferences, Development, New application) with `write` ticked: Mastodon then stores `write` alone and answers a request for `write:statuses` or `write:media` with `invalid_scope`.
+
+The same error comes from an instance that does not know the `profile` scope at all. Mastodon added `profile` in 4.3.0, so older instances and servers that only implement part of the Mastodon API refuse the request no matter how the client was registered.
+
+**Fix**
+
+1. Register the client with the `curl` command above. If you use the web interface, tick only `profile`, `write:statuses` and `write:media`, and leave `write` unticked.
+2. Put the new client id and secret into your environment and restart Postiz.
+3. If the error stays, check which scopes the instance supports: `curl -s https://your-instance.example.com/.well-known/oauth-authorization-server` lists them under `scopes_supported`. Mastodon serves this address from 4.3.0 on; if it is missing or `profile` is not in the list, the instance cannot grant what Postiz asks for.
+
 ### "Failed to fetch" / "fetch failed" when connecting
 
 The Postiz backend needs network access to reach your Mastodon instance. If the connect call fails at this stage, the backend container couldn't resolve or reach the `MASTODON_URL` host.

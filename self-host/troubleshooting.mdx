@@ -183,3 +183,26 @@ needs to reach the Temporal frontend on `TEMPORAL_ADDRESS`. If you're
 upgrading from v1.x, follow the [migration guide](/self-host/installation/migration)
 it walks through running both stacks side by side while you copy
 Postgres data over.
+
+## Scheduled posts stay in `QUEUE` after startup
+
+Postiz can respond over HTTP even when its Temporal worker isn't polling.
+If scheduled posts are overdue, check the orchestrator logs for
+`Failed to create worker connection`.
+
+From the directory containing your Compose file, inspect the affected
+Temporal task queue. For example, in the reference Compose setup:
+
+```bash
+docker compose exec temporal-admin-tools temporal task-queue describe \
+  --address temporal:7233 --namespace default --task-queue main
+```
+
+Use the address, namespace, and task queue that match your deployment.
+An empty poller list means no workers are currently polling that queue.
+
+If the startup logs show a connection failure and the affected queue has
+no pollers, wait until Temporal is ready. Before restarting Postiz,
+review overdue posts across all connected channels: they may publish
+as soon as workers reconnect. After restarting Postiz, verify that
+pollers appear on the affected queue.

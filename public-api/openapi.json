@@ -3325,9 +3325,11 @@
             "description": "Name for the carousel document"
           },
           "url": {
-            "type": "string",
-            "format": "uri",
-            "description": "Link to attach as a preview card (image, title, description from the page). Used only for posts without media"
+            "anyOf": [
+              { "type": "string", "format": "uri" },
+              { "type": "string", "maxLength": 0 }
+            ],
+            "description": "Link to attach as a preview card (image, title, description from the page). Used only for posts without media. An empty string means no card"
           }
         }
       },
@@ -4038,9 +4040,11 @@
             ]
           },
           "url": {
-            "type": "string",
-            "format": "uri",
-            "description": "Optional link URL to include in the post"
+            "anyOf": [
+              { "type": "string", "format": "uri" },
+              { "type": "string", "maxLength": 0 }
+            ],
+            "description": "Link to attach as a preview card. Used only for posts without media. An empty string means no card"
           },
           "made_with_ai": {
             "type": "boolean",

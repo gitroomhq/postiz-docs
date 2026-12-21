@@ -51,7 +51,10 @@ post shows a card for it.
 
 - **Posts without media only.** A post with images, a video or a document
   publishes the media and ignores the link.
-- A link written only in the post content shows as plain text, with no card.
+- A link written only in the post content shows as plain text, with no card,
+  unless the organization turned on automatic link preview cards (Settings,
+  Global Settings). Then a post without `url` gets the first link of its
+  content as the card; send `"url": ""` for no card.
 
 ---
 

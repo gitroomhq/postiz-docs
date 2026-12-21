@@ -30,6 +30,27 @@ Channels configured to strip links are excluded from shortening, because the
 link is going to be removed anyway.
 </Note>
 
+## Link preview cards
+
+Facebook and LinkedIn posts without media can show a link preview card (the
+page's image, title and domain). Each channel's settings have a **Link preview
+URL** field for it. A link written only in the post text shows as plain text,
+with no card, unless automatic cards are on.
+
+**Automatic link preview cards** (Settings, Global Settings, off by default)
+fill that field for you from the first link in the post:
+
+- In the editor, about 3 seconds after you stop typing, each Facebook and
+  LinkedIn channel gets the first link of its text. A channel with customized
+  text uses the link in that text.
+- The field follows later link changes until you edit it. Type another link
+  for a different card, or clear the field for no card, and Postiz leaves it
+  alone.
+- Posts with media, LinkedIn carousels and Facebook stories get no card.
+- It also applies to posts created with the public API and MCP: a post
+  without a `url` setting gets the first link of its content. Send `"url": ""`
+  for no card; a `url` you send is always kept.
+
 ## Link stripping
 
 Some setups remove URLs from post text before publishing, most commonly on X,

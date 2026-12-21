@@ -10,6 +10,11 @@
   "favicon": "/favicon.ico",
   "redirects": [
     {
+      "source": "/public-api/oauth",
+      "destination": "/oauth",
+      "permanent": true
+    },
+    {
       "source": "/introduction",
       "destination": "/general/introduction",
       "permanent": true
@@ -240,6 +245,7 @@
               "self-host/configuration/uploads",
               "self-host/configuration/r2",
               "self-host/configuration/oauth",
+              "self-host/configuration/token-encryption",
               "self-host/configuration/polotno",
               "self-host/configuration/clipping",
               "self-host/configuration/chrome-extension"
@@ -323,10 +329,12 @@
               "public-api/integrations/list",
               "public-api/integrations/groups",
               "public-api/integrations/connect",
+              "public-api/integrations/connect-link",
               "public-api/integrations/settings",
               "public-api/integrations/trigger",
               "public-api/integrations/delete",
               "public-api/integrations/is-connected",
+              "public-api/integrations/me",
               "public-api/integrations/find-slot"
             ]
           },
@@ -340,7 +348,8 @@
               "public-api/posts/missing-content",
               "public-api/posts/update-release-id",
               "public-api/posts/change-status",
-              "public-api/posts/settings"
+              "public-api/posts/settings",
+              "public-api/posts/attachments"
             ]
           },
           {
@@ -360,7 +369,9 @@
             "group": "Uploads",
             "pages": [
               "public-api/uploads/upload-file",
-              "public-api/uploads/upload-from-url"
+              "public-api/uploads/upload-from-url",
+              "public-api/uploads/media-status",
+              "public-api/uploads/list-media"
             ]
           },
           {
@@ -368,6 +379,14 @@
             "pages": [
               "public-api/video/generate",
               "public-api/video/function"
+            ]
+          },
+          {
+            "group": "Clipping",
+            "pages": [
+              "public-api/clipping/create",
+              "public-api/clipping/get",
+              "public-api/clipping/list"
             ]
           },
           {
@@ -423,6 +442,7 @@
               "cli/integrations",
               "cli/analytics",
               "cli/media-upload",
+              "cli/clipping",
               "cli/platform-examples",
               "self-host/cli-auth-server"
             ]
@@ -444,7 +464,7 @@
           {
             "group": "OAuth2",
             "pages": [
-              "public-api/oauth"
+              "oauth"
             ]
           }
         ]

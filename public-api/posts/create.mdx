@@ -29,6 +29,32 @@ Before re-submitting, strip the server-managed fields from the fetched object, r
 
 Then set a fresh `type` (`now`, `schedule`, or `draft`) and `date`, and `POST` the cleaned object.
 
+## Image alt text (`alt`)
+
+Each media object in a post's `image` array accepts an optional `alt` field: a text description of the image for accessibility.
+
+```json
+{
+  "image": [{ "id": "img-123", "path": "https://uploads.postiz.com/sunset.jpg", "alt": "A sunset over the sea" }]
+}
+```
+
+Providers that support alt text (Instagram, Instagram Standalone, Bluesky, Mastodon, Slack, Tumblr) send it with the image; other providers ignore the field. Instagram applies it to images only (single images and carousel items, up to 1000 characters), not to videos or stories.
+
+## Video cover frame (`thumbnailTimestamp`)
+
+Each media object in a post's `image` array accepts an optional `thumbnailTimestamp` field: the number of milliseconds into the video to use as the cover/thumbnail frame.
+
+```json
+{
+  "image": [{ "id": "vid-123", "path": "https://uploads.postiz.com/video.mp4", "thumbnailTimestamp": 3000 }]
+}
+```
+
+Supported providers: Instagram, Instagram Standalone, TikTok Business, and TikTok (Direct Post only: the `UPLOAD`/inbox flow does not support cover selection). Other providers ignore the field.
+
+For TikTok, in our testing the cover was applied only to public posts (`privacy_level: "PUBLIC_TO_EVERYONE"`); posts published with a restricted privacy level kept the first frame as the cover.
+
 ## Provider-Specific Settings
 
 When creating posts, each social media platform requires different settings. The `settings` object must include a `__type` field that identifies the platform.
@@ -40,12 +66,12 @@ When creating posts, each social media platform requires different settings. The
     | Platform | `__type` | Required Settings |
     |----------|----------|-------------------|
     | X (Twitter) | `x` | `who_can_reply_post` (optional: `community`, `made_with_ai`, `paid_partnership`) |
-    | LinkedIn | `linkedin` | - |
-    | LinkedIn Page | `linkedin-page` | - |
-    | Facebook | `facebook` | - (optional: `url`) |
-    | Instagram (FB-linked) | `instagram` | `post_type` |
-    | Instagram Standalone | `instagram-standalone` | `post_type` |
-    | Threads | `threads` | - |
+    | LinkedIn | `linkedin` | - (optional: `url`) |
+    | LinkedIn Page | `linkedin-page` | - (optional: `url`) |
+    | Facebook | `facebook` | - (optional: `url`, `made_with_ai`) |
+    | Instagram (FB-linked) | `instagram` | `post_type` (optional: `made_with_ai`, `paid_partnership`) |
+    | Instagram Standalone | `instagram-standalone` | `post_type` (optional: `made_with_ai`) |
+    | Threads | `threads` | - (optional: `made_with_ai`) |
     | Bluesky | `bluesky` | - |
     | Mastodon | `mastodon` | - |
     | Warpcast (Farcaster) | `warpcast` | - (optional: `subreddit[]` for channels) |
@@ -55,7 +81,7 @@ When creating posts, each social media platform requires different settings. The
   <Tab title="Video Platforms">
     | Platform | `__type` | Required Settings |
     |----------|----------|-------------------|
-    | YouTube | `youtube` | `title`, `type` |
+    | YouTube | `youtube` | `title`, `type` (optional: `made_with_ai`) |
     | TikTok | `tiktok` | `privacy_level`, `duet`, `stitch`, `comment`, `autoAddMusic`, `brand_content_toggle`, `brand_organic_toggle`, `content_posting_method` |
 
     TikTok honors these settings only when `content_posting_method` is `DIRECT_POST`, with `UPLOAD` it keeps only the post content/title. `duet`, `stitch`, and `video_made_with_ai` apply to video posts only; `autoAddMusic` to photo posts only. See [TikTok settings](/public-api/providers/tiktok).

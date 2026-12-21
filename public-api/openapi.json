@@ -53,6 +53,10 @@
     {
       "name": "Video Generation",
       "description": "Generate videos with AI"
+    },
+    {
+      "name": "Clipping",
+      "description": "Turn long YouTube videos into short vertical clips"
     }
   ],
   "paths": {
@@ -83,6 +87,7 @@
                     "picture": "https://uploads.postiz.com/avatar.jpg",
                     "disabled": false,
                     "profile": "nevodavid",
+                    "reconnectSuggested": false,
                     "customer": {
                       "id": "customer-id",
                       "name": "My Company"
@@ -231,6 +236,76 @@
           },
           "400": {
             "description": "Integration not allowed or requires an external URL"
+          }
+        }
+      }
+    },
+    "/integrations/connect": {
+      "post": {
+        "tags": [
+          "Integrations"
+        ],
+        "summary": "Create a connect link for a channel",
+        "description": "Create a link to a Postiz page where someone can connect a new channel. The page explains what connecting the account to Postiz means, and the person is sent to the platform to sign in and approve only after they choose to continue. The link works for one hour and the person opening it does not need a Postiz account. Only integrations that connect through a sign-in redirect are supported.",
+        "operationId": "createConnectLink",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "integration": {
+                    "type": "string",
+                    "description": "The integration identifier (e.g. x, linkedin, facebook, instagram, youtube, reddit, etc.)"
+                  },
+                  "redirectUrl": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Where the person is sent once the channel is connected, or with the reason when connecting fails. An http or https URL without a fragment. When omitted, they stay on Postiz."
+                  },
+                  "allowMultiple": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Lets the person pick several pages, accounts or locations with one sign-in, up to the channels left in the plan. Pages that are already channels of the workspace can be picked again to reconnect them and do not use up one of those channels. Applies to Facebook, Instagram (connected through Facebook Business), LinkedIn Page and Google My Business; other platforms ignore it."
+                  }
+                },
+                "required": [
+                  "integration"
+                ]
+              },
+              "example": {
+                "integration": "linkedin",
+                "redirectUrl": "https://app.example.com/connected"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Connect link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "description": "The Postiz page to send the person to"
+                    }
+                  }
+                },
+                "example": {
+                  "url": "https://platform.postiz.com/integrations/connect/5f0c1e7a9b2d4c68a1f3e5d7c9b0a2e4f6d8c0b1a3e5f7d9c1b3a5e7f9d0c2b4"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Integration not allowed, an integration that cannot be connected with a link, an invalid redirectUrl, or an allowMultiple that is not a boolean"
+          },
+          "402": {
+            "description": "The plan has no channels left"
           }
         }
       }
@@ -449,6 +524,77 @@
                 },
                 "example": {
                   "connected": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me": {
+      "get": {
+        "tags": [
+          "Integrations"
+        ],
+        "summary": "Get connected account",
+        "description": "Returns the workspace these credentials act on. With an OAuth app token it also returns the Postiz user who approved the app, so your integration can show who is connected. API keys belong to the whole workspace, so `user` is `null`.",
+        "operationId": "getMe",
+        "responses": {
+          "200": {
+            "description": "Connected workspace and user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "organization": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "user": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "description": "Only set for OAuth app tokens",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "picture": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "Absolute URL of the user's avatar"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "organization": {
+                    "id": "cm4ean69r0003w8w1cdomox9n",
+                    "name": "My Company"
+                  },
+                  "user": {
+                    "id": "cm4eamz9f0001w8w1k2b7x0ab",
+                    "name": "Nevo David",
+                    "picture": "https://uploads.postiz.com/avatar.jpg"
+                  }
                 }
               }
             }
@@ -1751,6 +1897,87 @@
         }
       }
     },
+    "/posts/{id}/attachments": {
+      "put": {
+        "tags": [
+          "Posts"
+        ],
+        "summary": "Update post attachments",
+        "description": "Replaces the attachments (media) of the post with the given list. The list replaces all the existing attachments, so pass the full list the post should have; an empty list removes them all. Only the attachments of the main post change: the attachments of its comments, the content, the settings and the publish date are untouched, so a running publishing workflow is not restarted. The post is re-validated with the new attachments. Works only on not-yet-published posts (scheduled or draft).",
+        "operationId": "updatePostAttachments",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Post ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "attachments"
+                ],
+                "properties": {
+                  "attachments": {
+                    "type": "array",
+                    "description": "The full new list of attachments of the post. An empty array removes all the attachments.",
+                    "items": {
+                      "$ref": "#/components/schemas/Media"
+                    }
+                  }
+                }
+              },
+              "example": {
+                "attachments": [
+                  {
+                    "id": "img-1",
+                    "path": "https://uploads.postiz.com/photo.jpg"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Post attachments updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "postId": {
+                      "type": "string"
+                    },
+                    "publishDate": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "postId": "post-123",
+                  "publishDate": "2026-08-01T10:00:00"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The id belongs to a comment (pass the root post id), the post is already published or its publish time passed, an attachment is invalid, or the post failed validation with the new attachments (for example a platform that requires at least one media)"
+          },
+          "404": {
+            "description": "Post not found"
+          }
+        }
+      }
+    },
     "/analytics/{integration}": {
       "get": {
         "tags": [
@@ -1922,6 +2149,15 @@
                     "type": "string",
                     "format": "binary",
                     "description": "The file to upload"
+                  },
+                  "adjust": {
+                    "type": "string",
+                    "default": "false",
+                    "description": "Adjust the file to the platforms' limits after the upload: videos are scaled to a 1080 px short side (long side at most 1920 px) and re-encoded to H.264 MP4 with AAC audio, images larger than that are scaled down. Runs in the background, poll GET /media/{id}/status for the result. Defaults to false.",
+                    "enum": [
+                      "true",
+                      "false"
+                    ]
                   }
                 },
                 "required": [
@@ -1964,6 +2200,11 @@
                     "type": "string",
                     "format": "uri",
                     "description": "URL of the file to upload"
+                  },
+                  "adjust": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Adjust the file to the platforms' limits after the upload: videos are scaled to a 1080 px short side (long side at most 1920 px) and re-encoded to H.264 MP4 with AAC audio, images larger than that are scaled down. Runs in the background, poll GET /media/{id}/status for the result. Defaults to false."
                   }
                 },
                 "required": [
@@ -1983,6 +2224,139 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MediaFile"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/media/{id}/status": {
+      "get": {
+        "tags": [
+          "Uploads"
+        ],
+        "summary": "Get media status",
+        "description": "Check whether a file uploaded with adjust set to true finished adjusting. A failed adjustment returns status \"ready\" with a warning: the original file was kept and is used for publishing.",
+        "operationId": "getMediaStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The media id returned by the upload",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Media status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "processing",
+                        "ready",
+                        "failed"
+                      ]
+                    },
+                    "warning": {
+                      "type": "string",
+                      "description": "Present when the adjustment failed and the original file was kept"
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Present with status \"failed\", only when the adjustment failed and the original file's format cannot be published as is"
+                    }
+                  }
+                },
+                "example": {
+                  "id": "e639003b-f727-4a1e-87bd-74a2c48ae41e",
+                  "path": "https://uploads.postiz.com/video.mp4",
+                  "status": "ready"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Media not found"
+          }
+        }
+      }
+    },
+    "/media": {
+      "get": {
+        "tags": [
+          "Uploads"
+        ],
+        "summary": "List media",
+        "description": "List the media files already uploaded to your organization's media library, newest first, 18 per page.",
+        "operationId": "listMedia",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number (1-indexed). Defaults to 1.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Case-insensitive filter on the original file name.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of media files",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pages": {
+                      "type": "integer",
+                      "description": "Total number of pages"
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MediaListItem"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "pages": 2,
+                  "results": [
+                    {
+                      "id": "e639003b-f727-4a1e-87bd-74a2c48ae41e",
+                      "name": "6fba0ef5febb4400ae8778a5b854224d.png",
+                      "originalName": "cover-cyan.png",
+                      "path": "https://uploads.postiz.com/6fba0ef5febb4400ae8778a5b854224d.png",
+                      "createdAt": "2024-12-14T08:18:54.274Z"
+                    }
+                  ]
                 }
               }
             }
@@ -2183,6 +2557,252 @@
           }
         }
       }
+    },
+    "/clipping": {
+      "post": {
+        "tags": [
+          "Clipping"
+        ],
+        "summary": "Start a clipping",
+        "description": "Turn a long YouTube video into short vertical clips with burned-in captions. The best parts are picked automatically, every clip is saved to the media library, and when integrations are passed a draft post is created for every clip on every integration. Nothing is scheduled or published.\n\nClipping takes several minutes, so this only starts it and returns the clipping `id`. Poll [Get a clipping](/public-api/clipping/get) until the status is `completed` or `failed`.",
+        "operationId": "startClipping",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClippingRequest"
+              },
+              "examples": {
+                "library": {
+                  "summary": "Clips to the media library",
+                  "value": {
+                    "url": "https://www.youtube.com/watch?v=VIDEO_ID"
+                  }
+                },
+                "drafts": {
+                  "summary": "3 cropped clips drafted on two channels",
+                  "value": {
+                    "url": "https://www.youtube.com/watch?v=VIDEO_ID",
+                    "clips": 3,
+                    "fit": "crop",
+                    "integrations": [
+                      "your-tiktok-integration-id",
+                      "your-instagram-integration-id"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Clipping started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "ID of the clipping"
+                    }
+                  }
+                },
+                "example": {
+                  "id": "0b6f1c1e-5f0a-4c55-9a53-2f1f6f7f7c11"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a YouTube URL, or an integration was not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "statusCode": 400,
+                  "message": "Only YouTube videos can be clipped"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "No clipping minutes are left for this month (or the plan has none). Nothing is charged",
+            "content": {
+              "application/json": {
+                "example": {
+                  "statusCode": 402,
+                  "message": "You have used all the clipping minutes of your subscription for this month. Please upgrade your subscription to clip more videos.",
+                  "url": "https://platform.postiz.com/billing"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "The organization is still in trial",
+            "content": {
+              "application/json": {
+                "example": {
+                  "statusCode": 406,
+                  "message": "Clipping is not available in trial mode"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "A clipping is already running, or the daily cap of 20 was reached",
+            "content": {
+              "application/json": {
+                "example": {
+                  "statusCode": 429,
+                  "message": "A clipping is already running, wait for it to finish"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clipping is not configured on this instance",
+            "content": {
+              "application/json": {
+                "example": {
+                  "statusCode": 503,
+                  "message": "Clipping is not available"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Clipping"
+        ],
+        "summary": "List clippings",
+        "description": "Get the clippings of your organization, most recent first, 20 per page. The clips themselves are returned by [Get a clipping](/public-api/clipping/get).",
+        "operationId": "listClippings",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number (1-indexed). Defaults to 1.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of clippings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pages": {
+                      "type": "integer",
+                      "description": "Total number of pages"
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ClippingSummary"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "pages": 1,
+                  "results": [
+                    {
+                      "id": "0b6f1c1e-5f0a-4c55-9a53-2f1f6f7f7c11",
+                      "url": "https://www.youtube.com/watch?v=VIDEO_ID",
+                      "status": "completed",
+                      "error": null,
+                      "title": "How we built our product",
+                      "thumbnail": "https://i.ytimg.com/vi/VIDEO_ID/maxresdefault.jpg",
+                      "duration": 2520,
+                      "createdAt": "2026-09-21T10:30:00.000Z"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/clipping/{id}": {
+      "get": {
+        "tags": [
+          "Clipping"
+        ],
+        "summary": "Get a clipping",
+        "description": "Get the status of a clipping and its clips. Poll it (every 30 seconds is plenty) until the status is `completed` or `failed`.\n\nA `completed` clipping can still carry failed clips: every clip has its own `status`. When the status is `failed` no clip was made and the clipping minutes were given back.",
+        "operationId": "getClipping",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the clipping",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The clipping and its clips",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Clipping"
+                },
+                "example": {
+                  "id": "0b6f1c1e-5f0a-4c55-9a53-2f1f6f7f7c11",
+                  "url": "https://www.youtube.com/watch?v=VIDEO_ID",
+                  "status": "completed",
+                  "error": null,
+                  "title": "How we built our product",
+                  "thumbnail": "https://i.ytimg.com/vi/VIDEO_ID/maxresdefault.jpg",
+                  "duration": 2520,
+                  "createdAt": "2026-09-21T10:30:00.000Z",
+                  "clips": [
+                    {
+                      "id": "6d1f0a52-3c5e-4a53-8d5b-0f1b3f7c9a21",
+                      "title": "Why we rewrote everything",
+                      "content": "We threw away six months of work. Here is why it was the best decision we made.",
+                      "start": 312.4,
+                      "end": 358.9,
+                      "status": "completed",
+                      "error": null,
+                      "mediaId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                      "path": "https://uploads.postiz.com/clip-6d1f0a52-3c5e-4a53-8d5b-0f1b3f7c9a21.mp4",
+                      "thumbnail": "https://uploads.postiz.com/clip-6d1f0a52-3c5e-4a53-8d5b-0f1b3f7c9a21.jpg"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Clipping not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "statusCode": 404,
+                  "message": "Clipping not found"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2256,6 +2876,10 @@
             "type": "string",
             "description": "Profile handle/username"
           },
+          "reconnectSuggested": {
+            "type": "boolean",
+            "description": "True when the channel works but reconnecting it adds features released after it was connected. It keeps posting as it is; open the Postiz calendar and click the reconnect marker on the channel's avatar to see what a reconnect adds"
+          },
           "customer": {
             "type": "object",
             "properties": {
@@ -2279,6 +2903,32 @@
           "name": {
             "type": "string",
             "description": "Group (customer) display name"
+          }
+        }
+      },
+      "MediaListItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique file ID"
+          },
+          "name": {
+            "type": "string",
+            "description": "Stored file name"
+          },
+          "originalName": {
+            "type": "string",
+            "nullable": true,
+            "description": "File name as uploaded (searchable)"
+          },
+          "path": {
+            "type": "string",
+            "description": "Public file URL, usable as a post attachment"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -2307,6 +2957,14 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "processing"
+            ],
+            "description": "\"processing\" while an upload with adjust set to true is being adjusted, otherwise \"ready\""
           }
         },
         "example": {
@@ -2362,6 +3020,18 @@
               "ERROR",
               "DRAFT"
             ]
+          },
+          "error": {
+            "type": "string",
+            "nullable": true,
+            "description": "For posts in the ERROR state, the error message reported by the platform when it rejected the post (the same message shown in the calendar tooltip). `null` when the post did not fail or no platform message is available.",
+            "example": "Account banned from posting, please check TikTok account status"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "description": "Something the user should know about a published post (the same message shown on the post in the calendar). For example, Reddit can publish an image or video post without returning its link: `releaseURL` then points to the subreddit and the post's comments are not posted. `null` otherwise.",
+            "example": "Reddit published this post but did not tell us its link, so it links to the subreddit and any comments were not posted."
           },
           "integration": {
             "type": "object",
@@ -2521,6 +3191,9 @@
                 "$ref": "#/components/schemas/GmbSettings"
               },
               {
+                "$ref": "#/components/schemas/ThreadsSettings"
+              },
+              {
                 "$ref": "#/components/schemas/WarpcastSettings"
               },
               {
@@ -2574,6 +3247,10 @@
           },
           "path": {
             "type": "string"
+          },
+          "thumbnailTimestamp": {
+            "type": "number",
+            "description": "Milliseconds into the video to use as the cover/thumbnail frame. Supported by Instagram, Instagram Standalone, TikTok Business, and TikTok (Direct Post only, not the UPLOAD/inbox flow); other providers ignore it. For TikTok, in our testing the cover was applied only to public posts (privacy_level PUBLIC_TO_EVERYONE)."
           }
         }
       },
@@ -2646,6 +3323,13 @@
           "carousel_name": {
             "type": "string",
             "description": "Name for the carousel document"
+          },
+          "url": {
+            "anyOf": [
+              { "type": "string", "format": "uri" },
+              { "type": "string", "maxLength": 0 }
+            ],
+            "description": "Link to attach as a preview card (image, title, description from the page). Used only for posts without media. An empty string means no card"
           }
         }
       },
@@ -2696,6 +3380,14 @@
                 }
               }
             }
+          },
+          "made_with_ai": {
+            "type": "boolean",
+            "description": "Label the post as AI-generated (Instagram shows the AI info label)"
+          },
+          "paid_partnership": {
+            "type": "boolean",
+            "description": "Add the Paid partnership label. Only for 'instagram' (Facebook Business-linked) channels; ignored for 'instagram-standalone'. Requires branded content tools on the Instagram account"
           }
         }
       },
@@ -2746,6 +3438,10 @@
             "items": {
               "$ref": "#/components/schemas/Tag"
             }
+          },
+          "made_with_ai": {
+            "type": "boolean",
+            "description": "Disclose that the video has realistic altered or AI-generated content (YouTube shows its altered or synthetic content label)"
           }
         }
       },
@@ -3344,9 +4040,35 @@
             ]
           },
           "url": {
+            "anyOf": [
+              { "type": "string", "format": "uri" },
+              { "type": "string", "maxLength": 0 }
+            ],
+            "description": "Link to attach as a preview card. Used only for posts without media. An empty string means no card"
+          },
+          "made_with_ai": {
+            "type": "boolean",
+            "description": "Label the post as AI-generated. Text, link and photo posts only, ignored for video posts and stories"
+          }
+        }
+      },
+      "ThreadsSettings": {
+        "title": "Threads",
+        "type": "object",
+        "required": [
+          "__type"
+        ],
+        "description": "Threads post settings",
+        "properties": {
+          "__type": {
             "type": "string",
-            "format": "uri",
-            "description": "Optional link URL to include in the post"
+            "enum": [
+              "threads"
+            ]
+          },
+          "made_with_ai": {
+            "type": "boolean",
+            "description": "Label the post as AI-generated (Threads shows the AI info label)"
           }
         }
       },
@@ -3388,7 +4110,7 @@
         }
       },
       "EmptySettings": {
-        "title": "Other Platforms (Threads, Mastodon, Bluesky, etc.)",
+        "title": "Other Platforms (Mastodon, Bluesky, etc.)",
         "type": "object",
         "required": [
           "__type"
@@ -3398,7 +4120,6 @@
           "__type": {
             "type": "string",
             "enum": [
-              "threads",
               "mastodon",
               "bluesky",
               "telegram",
@@ -3499,6 +4220,78 @@
           "percentageChange": {
             "type": "number",
             "description": "Percentage change over the selected period"
+          },
+          "average": {
+            "type": "boolean",
+            "description": "Present and true when the data points should be averaged over the period instead of added up, such as a rate (Skip Rate, Upvote Ratio) or an average duration"
+          },
+          "breakdowns": {
+            "type": "array",
+            "description": "Present when the platform splits the metric total by a dimension, such as content type or reaction",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "What the metric is split by (e.g. Content type)"
+                },
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "description": "The part (e.g. Reels)"
+                      },
+                      "total": {
+                        "type": "string",
+                        "description": "The value of this part"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "total": {
+            "type": "string",
+            "description": "The metric value for the whole period: the sum of the data points, their average, or the latest one, as `aggregation` says"
+          },
+          "aggregation": {
+            "type": "string",
+            "enum": [
+              "sum",
+              "average",
+              "latest"
+            ],
+            "description": "How the data points make the period value. `sum` when missing; `average` for daily unique counts such as reach; `latest` for levels such as total followers"
+          },
+          "previous": {
+            "type": "object",
+            "description": "Present when the platform can load the previous period of the same length: the same metric over it",
+            "properties": {
+              "total": {
+                "type": "string",
+                "description": "The value over the previous period"
+              },
+              "from": {
+                "type": "string",
+                "description": "First day of the previous period (YYYY-MM-DD)"
+              },
+              "to": {
+                "type": "string",
+                "description": "Last day of the previous period (YYYY-MM-DD)"
+              }
+            }
+          },
+          "ratio": {
+            "type": "boolean",
+            "description": "Present and true when the values are 0-1 ratios (0.15 means 15%)"
+          },
+          "notDaily": {
+            "type": "boolean",
+            "description": "Present and true when the data points are not one per day (for example a start and an end value): read `total` instead of charting them"
           }
         }
       },
@@ -3669,6 +4462,221 @@
           "title": {
             "type": "string",
             "description": "Post title"
+          }
+        }
+      },
+      "ClippingRequest": {
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL of the YouTube video (`youtube.com` or `youtu.be`)"
+          },
+          "integrations": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string"
+            },
+            "description": "IDs of the integrations to create a draft post for, one draft per clip per integration. Without any, the clips only land in the media library"
+          },
+          "clips": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 5,
+            "description": "Maximum number of clips"
+          },
+          "fit": {
+            "type": "string",
+            "enum": [
+              "blur",
+              "crop"
+            ],
+            "default": "blur",
+            "description": "How the horizontal video fills the vertical clip. `blur` keeps the whole picture over a blurred copy of itself. `crop` fills the clip with the middle of the picture and cuts the sides away; there is no face tracking"
+          }
+        }
+      },
+      "ClippingClip": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "Title written for the clip"
+          },
+          "content": {
+            "type": "string",
+            "description": "Post text written for the clip"
+          },
+          "start": {
+            "type": "number",
+            "description": "Start of the clip in the source video, in seconds"
+          },
+          "end": {
+            "type": "number",
+            "description": "End of the clip in the source video, in seconds"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "completed",
+              "failed"
+            ]
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why this clip failed"
+          },
+          "mediaId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "ID of the clip in the media library"
+          },
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Hosted URL of the rendered clip. Works as a media URL in Create Post"
+          },
+          "thumbnail": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "URL of the clip's thumbnail"
+          }
+        }
+      },
+      "ClippingSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "The YouTube URL that was clipped"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "analysing",
+              "transcribing",
+              "picking",
+              "rendering",
+              "completed",
+              "failed"
+            ],
+            "description": "The step the clipping is on. `completed` and `failed` are final"
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why the clipping failed. A completed clipping can also carry an error when something after the rendering (like the draft posts) went wrong"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Title of the source video, known after the analysing step"
+          },
+          "thumbnail": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Thumbnail of the source video"
+          },
+          "duration": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Length of the source video in seconds"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Clipping": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "The YouTube URL that was clipped"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "analysing",
+              "transcribing",
+              "picking",
+              "rendering",
+              "completed",
+              "failed"
+            ],
+            "description": "The step the clipping is on. `completed` and `failed` are final"
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why the clipping failed. A completed clipping can also carry an error when something after the rendering (like the draft posts) went wrong"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Title of the source video, known after the analysing step"
+          },
+          "thumbnail": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Thumbnail of the source video"
+          },
+          "duration": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Length of the source video in seconds"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "clips": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClippingClip"
+            }
           }
         }
       }

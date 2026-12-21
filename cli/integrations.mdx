@@ -107,6 +107,11 @@ postiz integrations:trigger pinterest-id getBoards
 postiz integrations:trigger instagram-id audioSearch -d '{"q":"summer vibes","type":"music"}'
 ```
 
+**Look up an Instagram account to tag** (Facebook Business-linked channels only, exact username of a Business or Creator account, see [Mentioning an Account](/public-api/providers/instagram#mentioning-an-account)):
+```bash
+postiz integrations:trigger instagram-id mention -d '{"query":"natgeo"}'
+```
+
 ## Discovery Workflow
 
 When working with a new platform, follow this workflow:

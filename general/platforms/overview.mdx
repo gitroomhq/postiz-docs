@@ -39,6 +39,7 @@ configure. On Postiz Cloud this is already done for every platform.
 | YouTube | `youtube` | OAuth | Yes | 5,000 |
 | Google My Business | `gmb` | OAuth | Yes | 1,500 |
 | TikTok | `tiktok` | OAuth | Yes | 2,000 |
+| TikTok Business | `tiktok-business` | OAuth | Yes | 2,000 |
 | Pinterest | `pinterest` | OAuth | Yes | 500 |
 | Dribbble | `dribbble` | OAuth | Yes | 40,000 |
 | Discord | `discord` | OAuth | Yes | 1,980 |
@@ -98,7 +99,7 @@ platform.
 | YouTube | Exactly one attachment, and it must be a video |
 | TikTok | At least one attachment. One video **or** several pictures, never mixed |
 | Pinterest | At least one media, maximum 5 images. A video pin needs two attachments: the video and a cover image |
-| Dribbble | Exactly one attachment, images only |
+| Dribbble | Exactly one attachment, images only, and it must be exactly 400×300 or 800×600 pixels (a Dribbble API limit) |
 | Google My Business | Text-only or exactly one image. No video |
 | Farcaster | Images only |
 | Reddit | A media-type subreddit post needs exactly one attachment. Video posts need a thumbnail |
@@ -178,6 +179,16 @@ that catch people out.
     **Audio** can only be attached to a single-video reel, never to a story,
     and only on channels connected through the Facebook Business flow.
 
+    **Mentions**: on channels connected through the Facebook Business flow,
+    open the channel's own editor (see
+    [Global vs per-channel](/general/composer/global-vs-per-channel)), then
+    type `@` and the exact username of a Business or Creator account to pick it
+    from the list. The mention is published in the caption of a post, carousel
+    or reel and in comments, but not in stories. Personal accounts are not
+    found, and on a channel connected by someone whose access to the Facebook
+    Page comes through Business Manager the list stays empty. Standalone
+    channels have no mention list.
+
     Postiz supports two Instagram connections: **Facebook Business** and
     **Standalone**. They differ in which Meta app they authorise against, which
     is why they are two platforms in the list.
@@ -256,8 +267,8 @@ that catch people out.
     These post through a bot into a specific channel or chat, so the channel is
     part of the post settings.
 
-    Discord and Telegram let you override the bot's display name and avatar per
-    channel, which is how a client's posts can carry their branding. See
+    Slack lets you override the bot's display name and picture per channel, and
+    Discord the bot's nickname on that server. See
     [Manage a channel](/general/channels/manage).
   </Accordion>
 
@@ -272,8 +283,9 @@ that catch people out.
 
 ## Analytics support
 
-Only 10 platforms report account-level analytics back to Postiz. See
-[Analytics](/general/analytics) for the metric list and date ranges.
+Only 11 platforms report account-level analytics back to Postiz, and 20 report
+per-post statistics. See [Analytics](/general/analytics) for the metric list and
+date ranges.
 
 ## Platforms with no connect button
 

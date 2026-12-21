@@ -3369,6 +3369,27 @@
             ],
             "description": "Graduation strategy for trial reels"
           },
+          "location": {
+            "type": "object",
+            "description": "Place to tag as the post location on a post, carousel or Reel (not for stories). Facebook Business-linked accounts only; find places with the locationSearch tool",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Facebook Page id of the place"
+              },
+              "name": {
+                "type": "string",
+                "description": "Place name (display only)"
+              },
+              "address": {
+                "type": "string",
+                "description": "Place address (display only)"
+              }
+            }
+          },
           "collaborators": {
             "type": "array",
             "items": {

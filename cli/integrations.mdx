@@ -112,6 +112,11 @@ postiz integrations:trigger instagram-id audioSearch -d '{"q":"summer vibes","ty
 postiz integrations:trigger instagram-id mention -d '{"query":"natgeo"}'
 ```
 
+**Search a place to tag as the Instagram post location** (Facebook Business-linked channels only, see [`location`](/public-api/providers/instagram#location)):
+```bash
+postiz integrations:trigger instagram-id locationSearch -d '{"q":"Guggenheim"}'
+```
+
 ## Discovery Workflow
 
 When working with a new platform, follow this workflow:

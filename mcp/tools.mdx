@@ -222,8 +222,9 @@ List the organization's posts scheduled between two dates. It returns the same p
 | Field | Type | Description |
 |-------|------|-------------|
 | `posts` | array | The posts of the requested page |
-| `total` | number | Number of posts in the window |
+| `total` | number | Number of posts in the window. A repeating post counts once per repetition |
 | `page` | number | The returned page number |
+| `limit` | number | Number of posts per page (always 50) |
 | `hasMore` | boolean | `true` if there are more pages. Call again with the same parameters and `page` + 1 |
 
 Each item of `posts` has:

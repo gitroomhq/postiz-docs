@@ -650,7 +650,7 @@
           "Posts"
         ],
         "summary": "List posts",
-        "description": "Get posts within a date range.",
+        "description": "Get posts within a date range. Without `page`, every post in the range is returned. With `page`, the posts are ordered by publish date and returned 100 per page. A repeating post is listed once per repetition.",
         "operationId": "listPosts",
         "parameters": [
           {
@@ -683,6 +683,17 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number (0-indexed). Omit it to get every post in the range, or set it to get 100 posts per page, ordered by publish date.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "example": 0
           },
           {
             "name": "includeAttachments",
@@ -2994,6 +3005,22 @@
             "items": {
               "$ref": "#/components/schemas/Post"
             }
+          },
+          "total": {
+            "type": "integer",
+            "description": "Total number of posts in the range"
+          },
+          "page": {
+            "type": "integer",
+            "description": "Current page number (0-indexed). Only returned when `page` is sent"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Number of posts per page (always 100). Only returned when `page` is sent"
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "Whether there are more pages available. Always `false` when `page` is not sent"
           }
         }
       },

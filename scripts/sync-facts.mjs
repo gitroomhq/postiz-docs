@@ -16,10 +16,11 @@
  *   limits     -> cloud/limits.mdx
  *   platforms  -> general/platforms/overview.mdx
  *   analytics  -> general/analytics.mdx
+ *   post-analytics -> general/analytics.mdx
  *
  * Usage: node scripts/sync-facts.mjs [--check]
  */
-import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 
 const docsRoot = new URL('..', import.meta.url).pathname;
@@ -61,6 +62,7 @@ function pricingTable(pricing) {
     ['Posts per month', tiers.map((t) => count(t.posts_per_month))],
     ['AI image credits', tiers.map((t) => String(t.image_generation_count))],
     ['AI video credits', tiers.map((t) => String(t.generate_videos))],
+    ['Clipping minutes', tiers.map((t) => String(t.clipping_minutes))],
     ['Webhooks', tiers.map((t) => count(t.webhooks))],
     ['Team members', tiers.map((t) => yes(t.team_members))],
     ['RSS auto-posting', tiers.map((t) => yes(t.autoPost))],
@@ -78,6 +80,7 @@ function limitsTable(pricing) {
     ['Channels', 'Connecting or enabling one past the cap', tiers.map((t) => t.channel)],
     ['AI images per month', 'Generating an image with no credits left', tiers.map((t) => t.image_generation_count)],
     ['AI videos per month', 'Generating a video with no credits left', tiers.map((t) => t.generate_videos)],
+    ['Clipping minutes per month', 'Clipping a video longer than the minutes left', tiers.map((t) => t.clipping_minutes)],
     ['Webhooks', 'Saving one past the cap', tiers.map((t) => t.webhooks)],
   ];
   const head = `| Limit | Enforced when | ${tiers.map((t) => titleCase(t.current)).join(' | ')} |`;
@@ -151,6 +154,19 @@ function readProviders() {
       (v) => !infraVars.includes(v) && !v.startsWith('NEXT_PUBLIC_')
     );
 
+    // `analyticsDays() { return [7, 30]; }` lists the channel analytics ranges.
+    // The last array literal wins, so an env switch in front of it (X returns
+    // [] when DISABLE_X_ANALYTICS is set) still reads as the cloud ranges.
+    const daysExpr = src.match(/^\s+analyticsDays\(\)\s*\{\s*return ([^;]+);/m)?.[1] || '';
+    const analyticsDays =
+      [...daysExpr.matchAll(/\[([\d,\s]+)\]/g)].pop()?.[1].split(',').map((d) => d.trim()) || [];
+
+    // A postAnalytics whose whole body is `return [];` is a stub, not analytics.
+    const postAnalyticsStub =
+      /^\s+(?:override\s+)?async postAnalytics\([^)]*\)[^{]*\{\s*(?:\/\/[^\n]*\s*)*return \[\];\s*\}/m;
+    const postAnalytics =
+      /^\s+(?:override\s+)?async postAnalytics\(/m.test(src) && !postAnalyticsStub.test(src);
+
     return {
       identifier,
       name: (field('name') || '').replace(/\\n/g, ' ').trim(),
@@ -159,16 +175,23 @@ function readProviders() {
       needsApp: envVars.length > 0,
       envVars,
       maxChars,
+      analyticsDays,
+      postAnalytics,
     };
   });
 }
+
+// The two TikTok providers are both named "TikTok" (one as "Tiktok"), so
+// label them the way the rest of the docs do.
+const displayName = { tiktok: 'TikTok', 'tiktok-business': 'TikTok Business' };
+const labelOf = (p) => displayName[p.identifier] || p.name;
 
 function platformsTable(providers) {
   const head = '| Platform | API `__type` | How you connect it | Self-hosted: needs a developer app | Characters |';
   const rule = '|---|---|---|---|---|';
   const rows = providers.map(
     (p) =>
-      `| ${p.name} | \`${p.identifier}\` | ${p.connect} | ${p.needsApp ? 'Yes' : 'No'} | ${p.maxChars} |`
+      `| ${labelOf(p)} | \`${p.identifier}\` | ${p.connect} | ${p.needsApp ? 'Yes' : 'No'} | ${p.maxChars} |`
   );
   return [head, rule, ...rows].join('\n');
 }
@@ -176,35 +199,18 @@ function platformsTable(providers) {
 /* ---------------------------------------------------------------- analytics */
 
 function analyticsTable(providers) {
-  const src = app('apps/frontend/src/components/platform-analytics/platform.analytics.tsx');
-  const allowed = [
-    ...src
-      .slice(src.indexOf('const allowedIntegrations'), src.indexOf(']', src.indexOf('const allowedIntegrations')))
-      .matchAll(/'([\w-]+)'/g),
-  ].map((m) => m[1]);
-
-  // The 30 and 90 day selectors are each gated on their own allowlist, which
-  // sits immediately before the `key: 30` / `key: 90` push.
-  const listBefore = (key) => {
-    const at = src.indexOf(`key: ${key},`);
-    if (at === -1) return [];
-    const block = src.slice(0, at);
-    const open = block.lastIndexOf('[');
-    return [...block.slice(open).matchAll(/'([\w-]+)'/g)].map((m) => m[1]);
-  };
-  const thirty = listBefore(30);
-  const ninety = listBefore(90);
-
-  const nameOf = new Map(providers.map((p) => [p.identifier, p.name]));
-  const ranges = (id) => {
-    const out = ['7'];
-    if (thirty.includes(id)) out.push('30');
-    if (ninety.includes(id)) out.push('90');
-    return `${out.join(', ')} days`;
-  };
   const head = '| Platform | Ranges available |';
   const rule = '|---|---|';
-  const rows = allowed.map((id) => `| ${nameOf.get(id) || id} | ${ranges(id)} |`);
+  const rows = providers
+    .filter((p) => p.analyticsDays.length)
+    .map((p) => `| ${labelOf(p)} | ${p.analyticsDays.join(', ')} days |`);
+  return [head, rule, ...rows].join('\n');
+}
+
+function postAnalyticsTable(providers) {
+  const head = '| Platform |';
+  const rule = '|---|';
+  const rows = providers.filter((p) => p.postAnalytics).map((p) => `| ${labelOf(p)} |`);
   return [head, rule, ...rows].join('\n');
 }
 
@@ -241,7 +247,8 @@ if (process.argv.includes('--print')) {
   console.log(pricingTable(pricing), '\n');
   console.log(limitsTable(pricing), '\n');
   console.log(platformsTable(providers), '\n');
-  console.log(analyticsTable(providers));
+  console.log(analyticsTable(providers), '\n');
+  console.log(postAnalyticsTable(providers));
   process.exit(0);
 }
 
@@ -250,6 +257,7 @@ const results = [
   applyRegion('cloud/limits.mdx', 'limits', limitsTable(pricing)),
   applyRegion('general/platforms/overview.mdx', 'platforms', platformsTable(providers)),
   applyRegion('general/analytics.mdx', 'analytics', analyticsTable(providers)),
+  applyRegion('general/analytics.mdx', 'post-analytics', postAnalyticsTable(providers)),
 ];
 
 for (const r of results) console.log(`  ${r.status.padEnd(20)} ${r.file} [${r.region}]`);

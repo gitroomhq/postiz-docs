@@ -15,6 +15,12 @@ or original sounds to Reels) is **not** available on standalone channels - the
 Instagram Audio API only works with Facebook Login. The `audio` setting is
 ignored when posting, and the `audioSearch` tool is not exposed for
 `instagram-standalone` integrations.
+
+The [`paid_partnership` setting](/public-api/providers/instagram#paid_partnership)
+is not available either, for the same reason, and is ignored when posting.
+
+The [`mention` tool](/public-api/providers/instagram#mentioning-an-account) for
+tagging accounts is not available on standalone channels either.
 </Warning>
 
 ## Settings Schema
@@ -43,6 +49,7 @@ options, and collaborator format), see the
 | `is_trial_reel` | `boolean` | No | Whether to post as a trial reel |
 | `graduation_strategy` | `string` | No | Graduation strategy for trial reels |
 | `collaborators` | `array` | No | Tagged collaborators (see [Instagram reference](/public-api/providers/instagram#collaborators)) |
+| `made_with_ai` | `boolean` | No | Label the post as AI-generated (see [Instagram reference](/public-api/providers/instagram#made_with_ai)) |
 
 ---
 

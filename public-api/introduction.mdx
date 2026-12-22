@@ -37,7 +37,7 @@ curl -H "Authorization: your-api-key" https://api.postiz.com/public/v1/integrati
 
 ### OAuth2 Token
 
-If you're building an app for other Postiz users, use [OAuth2 Authentication](/public-api/oauth) to get tokens that act on behalf of users. OAuth tokens start with `pos_` and are used the same way:
+If you're building an app for other Postiz users, use [OAuth2 Authentication](/oauth) to get tokens that act on behalf of users. OAuth tokens start with `pos_` and are used the same way:
 
 ```bash
 curl -H "Authorization: pos_your-oauth-token" https://api.postiz.com/public/v1/integrations
@@ -114,8 +114,8 @@ When creating posts, each social media platform has its own settings schema. The
     | Platform | `__type` | Key settings |
     |----------|----------|--------------|
     | X (Twitter) | `x` | `who_can_reply_post`, `community` |
-    | LinkedIn | `linkedin` | `post_as_images_carousel` |
-    | LinkedIn Page | `linkedin-page` | `post_as_images_carousel` |
+    | LinkedIn | `linkedin` | `post_as_images_carousel`, `url` (optional) |
+    | LinkedIn Page | `linkedin-page` | `post_as_images_carousel`, `url` (optional) |
     | Facebook | `facebook` | `url` (optional) |
     | Instagram (FB-linked) | `instagram` | `post_type`, `collaborators` |
     | Instagram Standalone | `instagram-standalone` | `post_type`, `collaborators` |

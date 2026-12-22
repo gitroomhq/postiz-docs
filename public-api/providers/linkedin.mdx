@@ -28,6 +28,7 @@ Use `__type: "linkedin"` for personal profiles and `__type: "linkedin-page"` for
 | `__type` | `string` | Yes | `linkedin` or `linkedin-page` |
 | `post_as_images_carousel` | `boolean` | No | Display multiple images as a carousel |
 | `carousel_name` | `string` | No | Name for the carousel document |
+| `url` | `string` | No | Link to attach as a preview card |
 
 ### `post_as_images_carousel`
 
@@ -41,6 +42,47 @@ When set to `true` and you have multiple images, they will be displayed as a swi
 ### `carousel_name`
 
 Optional name for the carousel document. Only used when `post_as_images_carousel` is `true`.
+
+### `url`
+
+An `http` or `https` link to attach as a preview card. Postiz reads the page's
+title, description and image and sends them to LinkedIn with the link, so the
+post shows a card for it.
+
+- **Posts without media only.** A post with images, a video or a document
+  publishes the media and ignores the link.
+- A link written only in the post content shows as plain text, with no card,
+  unless the organization turned on automatic link preview cards (Settings,
+  Global Settings). Then a post without `url` gets the first link of its
+  content as the card; send `"url": ""` for no card.
+
+---
+
+## Mentioning a Company Page
+
+To tag a company page, look up its id with the [trigger endpoint](/public-api/integrations/trigger)
+and the `mention` tool, passing the page's vanity name (the part after `linkedin.com/company/`):
+
+```bash
+curl -X POST https://api.postiz.com/public/v1/integration-trigger/{integrationId} \
+  -H "Authorization: your-api-key" \
+  -H "Content-Type: application/json" \
+  -d '{"methodName": "mention", "data": {"query": "microsoft"}}'
+```
+
+The response contains `{ output: [{ id, label, image }] }`, or an empty array when no page
+has that exact vanity name. Put the result in the post content as a span:
+
+```html
+<p>Built with <span data-mention-id="{id}" data-mention-label="{label}">@{label}</span></p>
+```
+
+The mention renders as a link to the company page once the post is published.
+
+<Note>
+Only company pages can be looked up, by their exact vanity name. LinkedIn restricts
+member search to approved partners, so people can't be tagged this way.
+</Note>
 
 ---
 

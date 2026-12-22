@@ -38,8 +38,21 @@ cutting the text everywhere. See
 
 ## Mentions
 
-Type `@` to mention someone. Postiz queries the platform for matching
-accounts and inserts a real mention, not just text.
+Type `@` to mention someone. On the channels below, Postiz looks the account
+up on the platform and you pick it from the list, so the post carries a real
+mention:
+
+| Channel | What to type after `@` |
+|---------|------------------------|
+| X | The exact handle |
+| LinkedIn, LinkedIn Page | The exact vanity name of a company page (the part after `linkedin.com/company/`) |
+| Instagram (Facebook Business) | The exact username of a Business or Creator account |
+| Bluesky | Part of a name or handle |
+| Discord | Part of a member or role name |
+
+On every other channel, Facebook and Instagram (Standalone) included, the list
+shows "We don't have autocomplete for this social media" and a typed `@name`
+is sent as you wrote it.
 
 <Note>
 Mentions only work on a **detached channel**. In the Global tab there is no

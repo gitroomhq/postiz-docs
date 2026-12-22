@@ -21,6 +21,8 @@ profiles. The only difference is the `__type` value - everything else
 
 For the full field reference (including `post_as_images_carousel` and
 `carousel_name`), see the [LinkedIn settings page](/public-api/providers/linkedin).
+Tagging company pages works the same way too, see
+[Mentioning a Company Page](/public-api/providers/linkedin#mentioning-a-company-page).
 
 ## Fields
 
@@ -29,6 +31,7 @@ For the full field reference (including `post_as_images_carousel` and
 | `__type` | `string` | Yes | Must be `linkedin-page` |
 | `post_as_images_carousel` | `boolean` | No | Display multiple images as a carousel |
 | `carousel_name` | `string` | No | Name for the carousel document. Only used when `post_as_images_carousel` is `true`. |
+| `url` | `string` | No | Link to attach as a preview card. Only used for posts without media. |
 
 ---
 

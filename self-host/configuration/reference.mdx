@@ -111,8 +111,10 @@ This disables SSRF protection globally, not per provider. Only set it if your Po
 
 ### `NOT_SECURED`
 
+By default Postiz sets its login cookies as `Secure`, `HttpOnly` and `SameSite=None`, and browsers only store `Secure` cookies over HTTPS (or on `localhost`). If you reach Postiz over plain HTTP on any other host, the login cookie is dropped and you land back on the login page with no error. Set to `true` to send the cookies without those flags and to also return the session token in a response header, so login works over HTTP. Any non-empty value, including `false`, has this effect: remove the variable to restore the secure cookies.
+
 <Warning>
-Dev only. Never set in production: it disables security checks that exist for a reason.
+Prefer HTTPS through a reverse proxy instead. Only use this when HTTPS is not possible, such as a development machine or a trusted private network: it weakens cookie protection for every user of the instance.
 </Warning>
 
 ### `MAIN_URL`
@@ -162,6 +164,22 @@ See also: [Email configuration](/self-host/configuration/emails).
 | `EMAIL_SECURE` | `true` for SMTPS / implicit TLS. |
 | `EMAIL_FROM_ADDRESS` | From-address used on all outgoing email. |
 | `EMAIL_FROM_NAME` | From-name used on all outgoing email. |
+
+---
+
+## Token encryption
+
+See also: [Token Encryption](/self-host/configuration/token-encryption).
+
+| Variable | Purpose |
+|---|---|
+| `ENCRYPTION_PROVIDER` | `local` or `aws-kms`. Unset means the access tokens of connected channels are stored as plain text. |
+| `ENCRYPTION_KEY` | The key for `local`: 32 bytes in base64 (`openssl rand -base64 32`). |
+| `ENCRYPTION_KMS_REGION` | AWS region of the KMS key, required when `ENCRYPTION_PROVIDER=aws-kms`. |
+| `ENCRYPTION_KMS_DATA_KEY` | The data key, encrypted by the KMS key. Required when `ENCRYPTION_PROVIDER=aws-kms`. |
+| `ENCRYPTION_KMS_ACCESS_KEY` | Optional AWS access key ID for KMS. Without it the default AWS credential chain is used. |
+| `ENCRYPTION_KMS_SECRET_ACCESS_KEY` | AWS secret access key, required when `ENCRYPTION_KMS_ACCESS_KEY` is set. |
+| `ENCRYPTION_READ_ONLY` | `true` reads encrypted tokens but stores new ones plain. Used while turning encryption on across several instances. |
 
 ---
 
@@ -226,6 +244,10 @@ ships with one). See the [Temporal migration guide](/self-host/installation/migr
 | `TRANSLOADIT_AUTH` | Transloadit auth key for video pipelines. |
 | `TRANSLOADIT_SECRET` | Transloadit signing secret. |
 | `TRANSLOADIT_TEMPLATE` | Transloadit template ID used by the video generator. |
+| `RUNPOD_API_KEY` | RunPod API key with access to the clipping endpoints. See [Video clipping](/self-host/configuration/clipping). |
+| `RUNPOD_INGEST_ENDPOINT_ID` | RunPod endpoint (CPU) that runs the ingest jobs of video clipping. |
+| `RUNPOD_CLIPPER_ENDPOINT_ID` | RunPod endpoint (GPU) that renders the clips of video clipping. |
+| `DEEPGRAM_API_KEY` | Deepgram key that transcribes videos without usable captions for video clipping. |
 
 ---
 
@@ -330,7 +352,7 @@ table is just a lookup so you can find which page documents which variable.
 
 | Provider | Variables | Setup |
 |---|---|---|
-| X (Twitter) | `X_API_KEY`, `X_API_SECRET`, `X_URL`, `DISABLE_X_ANALYTICS`, `STRIP_LINKS_FROM_X_POSTS` | [/providers/x-twitter](/self-host/providers/x-twitter) |
+| X (Twitter) | `X_API_KEY`, `X_API_SECRET`, `X_OAUTH_VERSION`, `X_CLIENT_ID`, `X_CLIENT_SECRET`, `X_URL`, `DISABLE_X_ANALYTICS`, `STRIP_LINKS_FROM_X_POSTS` | [/providers/x-twitter](/self-host/providers/x-twitter) |
 | LinkedIn | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | [/providers/linkedin](/self-host/providers/linkedin), [/providers/linkedin-page](/self-host/providers/linkedin-page) |
 | Facebook / Instagram (FB) | `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET` | [/providers/facebook](/self-host/providers/facebook), [/providers/instagram](/self-host/providers/instagram) |
 | Instagram (Standalone) | `INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET` | [/providers/instagram](/self-host/providers/instagram) |

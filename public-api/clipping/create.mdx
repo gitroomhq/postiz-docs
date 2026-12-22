@@ -6,6 +6,8 @@ icon: 'scissors'
 
 See [Video clipping](/general/clipping) for what the feature does, the clipping minutes it uses and its limits.
 
+The `url` has to be a video in your media library: upload it with [Upload](/public-api/uploads/upload-file) and pass the returned `path`. Links to videos on other websites are refused with `400`.
+
 <Note>
 Clipping takes several minutes. This endpoint only starts it and returns the clipping `id`: poll [Get a Clipping](/public-api/clipping/get) until the status is `completed` or `failed`.
 </Note>

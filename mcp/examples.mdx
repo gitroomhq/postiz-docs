@@ -312,7 +312,7 @@ API requires Facebook Login.
   </Step>
 </Steps>
 
-## Clip a YouTube Video into Draft Posts
+## Clip a Video into Draft Posts
 
 [Video clipping](/general/clipping) runs for several minutes, so it is a start call followed by status calls:
 
@@ -320,12 +320,15 @@ API requires Facebook Login.
   <Step title="List integrations">
     The agent calls `integrationList` to get the IDs of the channels the drafts are for.
   </Step>
+  <Step title="Find the video">
+    The video has to be in the media library. The agent calls `mediaListTool` to get its `path`, or has you upload it first.
+  </Step>
   <Step title="Start the clipping">
     The agent calls `clippingTool`:
 
     ```json
     {
-      "url": "https://www.youtube.com/watch?v=VIDEO_ID",
+      "url": "https://uploads.postiz.com/my-long-video.mp4",
       "integrations": ["tiktok-123", "instagram-123"],
       "clips": 3
     }
@@ -346,7 +349,7 @@ API requires Facebook Login.
     {
       "status": "pending",
       "step": "rendering",
-      "title": "How we grew to 10k users",
+      "title": "my-long-video.mp4",
       "clips": [
         {
           "id": "clip-1",
@@ -365,7 +368,7 @@ API requires Facebook Login.
     {
       "status": "completed",
       "step": "completed",
-      "title": "How we grew to 10k users",
+      "title": "my-long-video.mp4",
       "clips": [
         {
           "id": "clip-1",

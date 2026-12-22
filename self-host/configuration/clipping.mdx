@@ -1,12 +1,12 @@
 ---
 title: Video clipping
-description: 'Enable YouTube video clipping on a self-hosted instance'
+description: 'Enable video clipping on a self-hosted instance'
 icon: 'scissors'
 ---
 
 <Snippet file="audience/self-host-only.mdx" />
 
-Video clipping turns a long YouTube video into captioned vertical clips and
+Video clipping turns a long video from the media library into captioned vertical clips and
 draft posts. It is off until every piece below is configured, and the clipping
 tools do not appear in the agent or in MCP while it is off.
 
@@ -17,7 +17,7 @@ What clipping does from a user's point of view is covered in
 
 ## What it needs
 
-Postiz does not download or render video itself. It hands the heavy work to
+Postiz does not render video itself. It hands the heavy work to
 [postiz-uploader](https://github.com/gitroomhq/postiz-uploader), an open source
 media worker you deploy on [RunPod Serverless](https://docs.runpod.io/serverless/overview),
 and passes files around as presigned URLs.
@@ -25,10 +25,9 @@ and passes files around as presigned URLs.
 | Piece | Used for |
 |---|---|
 | Cloudflare R2 storage | Presigned upload and download URLs for the worker and the transcriber. Local storage cannot do this |
-| A postiz-uploader CPU endpoint | Ingest jobs: the video's details, captions, audio, and the window of each clip |
+| A postiz-uploader CPU endpoint | Ingest jobs: the length of the video and its audio |
 | A postiz-uploader GPU endpoint | Clip jobs: cutting, fitting to vertical and burning in the captions |
-| An Oxylabs account, configured on the worker | Fetching from YouTube. Postiz never talks to YouTube directly |
-| Deepgram | Transcribing videos that have no usable captions, and word timing for the captions |
+| Deepgram | Transcribing the audio, with the word timing for the captions |
 | OpenAI | Picking the clips and writing their titles and post texts |
 | Temporal | The clipping runs as a workflow in the orchestrator |
 
@@ -46,9 +45,9 @@ and passes files around as presigned URLs.
     endpoint for ingest jobs and a GPU endpoint for clip jobs. Its README covers
     the image, the deployment and the worker's own variables.
 
-    On the ingest endpoint, set the worker's `OXYLABS_USERNAME`,
-    `OXYLABS_PASSWORD` and `OXYLABS_STORAGE_URL`. Without them every clipping
-    fails at the first step.
+    On both endpoints, set the worker's `ALLOWED_SOURCE_HOSTS` to the host of
+    your bucket, for example `*.r2.cloudflarestorage.com`. Without it every
+    clipping fails at the first step.
   </Step>
 
   <Step title="Create the API keys">
@@ -82,8 +81,8 @@ and passes files around as presigned URLs.
 ## Check that it works
 
 Connect an MCP client and list the tools, or open the Agent section. When
-clipping is on, `clippingTool` and `clippingStatusTool` are there. Ask for a
-clipping of a short public YouTube video and watch it move through its steps.
+clipping is on, `clippingTool` and `clippingStatusTool` are there. Upload a
+short video with speech, ask for a clipping of it and watch it move through its steps.
 
 ## Limits on a self-hosted instance
 
@@ -102,9 +101,9 @@ time anybody looks at it.
 
 ## Costs to expect
 
-Every clipping spends money at four providers: RunPod seconds, Oxylabs
-requests, Deepgram minutes (only for videos without usable captions, or captions
-without word timing) and OpenAI tokens for one prompt carrying the transcript.
+Every clipping spends money at three providers: RunPod seconds, Deepgram
+minutes for the length of the video, and OpenAI tokens for one prompt carrying
+the transcript.
 
 ## Troubleshooting
 
@@ -112,5 +111,5 @@ without word timing) and OpenAI tokens for one prompt carrying the transcript.
 |---|---|
 | The clipping tools are missing | One of the six variables is not set, or storage is not `cloudflare` |
 | `Clipping is not available` | Temporal is not reachable from the backend, or the workflow could not start |
-| Every clipping fails while analysing | The ingest endpoint has no Oxylabs credentials, or the RunPod key cannot reach the endpoint |
-| Cropped clips look soft | The worker caps downloads at `OXYLABS_MAX_HEIGHT` (720 by default). Raise it on the ingest endpoint to let `crop` fetch 1080p |
+| Every clipping fails while analysing | `ALLOWED_SOURCE_HOSTS` on the ingest endpoint does not include your bucket host, or the RunPod key cannot reach the endpoint |
+| Cropped clips look soft | `crop` keeps about a third of the width. Upload the video in 1080p or higher |

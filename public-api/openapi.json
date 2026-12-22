@@ -56,7 +56,7 @@
     },
     {
       "name": "Clipping",
-      "description": "Turn long YouTube videos into short vertical clips"
+      "description": "Turn long videos from the media library into short vertical clips"
     }
   ],
   "paths": {
@@ -2585,7 +2585,7 @@
           "Clipping"
         ],
         "summary": "Start a clipping",
-        "description": "Turn a long YouTube video into short vertical clips with burned-in captions. The best parts are picked automatically, every clip is saved to the media library, and when integrations are passed a draft post is created for every clip on every integration. Nothing is scheduled or published.\n\nClipping takes several minutes, so this only starts it and returns the clipping `id`. Poll [Get a clipping](/public-api/clipping/get) until the status is `completed` or `failed`.",
+        "description": "Turn a long video from the media library into short vertical clips with burned-in captions. The best parts are picked automatically, every clip is saved to the media library, and when integrations are passed a draft post is created for every clip on every integration. Nothing is scheduled or published.\n\nClipping takes several minutes, so this only starts it and returns the clipping `id`. Poll [Get a clipping](/public-api/clipping/get) until the status is `completed` or `failed`.",
         "operationId": "startClipping",
         "requestBody": {
           "required": true,
@@ -2598,13 +2598,13 @@
                 "library": {
                   "summary": "Clips to the media library",
                   "value": {
-                    "url": "https://www.youtube.com/watch?v=VIDEO_ID"
+                    "url": "https://uploads.postiz.com/my-long-video.mp4"
                   }
                 },
                 "drafts": {
                   "summary": "3 cropped clips drafted on two channels",
                   "value": {
-                    "url": "https://www.youtube.com/watch?v=VIDEO_ID",
+                    "url": "https://uploads.postiz.com/my-long-video.mp4",
                     "clips": 3,
                     "fit": "crop",
                     "integrations": [
@@ -2643,7 +2643,7 @@
               "application/json": {
                 "example": {
                   "statusCode": 400,
-                  "message": "Only YouTube videos can be clipped"
+                  "message": "Only videos from your media library can be clipped, upload the video first and use the url of the uploaded file"
                 }
               }
             }
@@ -2741,11 +2741,11 @@
                   "results": [
                     {
                       "id": "0b6f1c1e-5f0a-4c55-9a53-2f1f6f7f7c11",
-                      "url": "https://www.youtube.com/watch?v=VIDEO_ID",
+                      "url": "https://uploads.postiz.com/my-long-video.mp4",
                       "status": "completed",
                       "error": null,
-                      "title": "How we built our product",
-                      "thumbnail": "https://i.ytimg.com/vi/VIDEO_ID/maxresdefault.jpg",
+                      "title": "my-long-video.mp4",
+                      "thumbnail": null,
                       "duration": 2520,
                       "createdAt": "2026-09-21T10:30:00.000Z"
                     }
@@ -2786,11 +2786,11 @@
                 },
                 "example": {
                   "id": "0b6f1c1e-5f0a-4c55-9a53-2f1f6f7f7c11",
-                  "url": "https://www.youtube.com/watch?v=VIDEO_ID",
+                  "url": "https://uploads.postiz.com/my-long-video.mp4",
                   "status": "completed",
                   "error": null,
-                  "title": "How we built our product",
-                  "thumbnail": "https://i.ytimg.com/vi/VIDEO_ID/maxresdefault.jpg",
+                  "title": "my-long-video.mp4",
+                  "thumbnail": null,
                   "duration": 2520,
                   "createdAt": "2026-09-21T10:30:00.000Z",
                   "clips": [
@@ -4541,7 +4541,7 @@
           "url": {
             "type": "string",
             "format": "uri",
-            "description": "URL of the YouTube video (`youtube.com` or `youtu.be`)"
+            "description": "Path of a video in your media library, as returned by the upload endpoints"
           },
           "integrations": {
             "type": "array",
@@ -4637,7 +4637,7 @@
           },
           "url": {
             "type": "string",
-            "description": "The YouTube URL that was clipped"
+            "description": "The media library video that was clipped"
           },
           "status": {
             "type": "string",
@@ -4663,7 +4663,7 @@
               "string",
               "null"
             ],
-            "description": "Title of the source video, known after the analysing step"
+            "description": "File name of the source video"
           },
           "thumbnail": {
             "type": [
@@ -4693,7 +4693,7 @@
           },
           "url": {
             "type": "string",
-            "description": "The YouTube URL that was clipped"
+            "description": "The media library video that was clipped"
           },
           "status": {
             "type": "string",
@@ -4719,7 +4719,7 @@
               "string",
               "null"
             ],
-            "description": "Title of the source video, known after the analysing step"
+            "description": "File name of the source video"
           },
           "thumbnail": {
             "type": [

@@ -1,7 +1,7 @@
 ---
 title: Video clipping
 sidebarTitle: Clipping
-description: 'Turn a long YouTube video into captioned vertical clips and draft posts'
+description: 'Turn a long video from your media library into captioned vertical clips and draft posts'
 icon: 'scissors'
 ---
 
@@ -12,9 +12,9 @@ icon: 'scissors'
 converted. Self-hosted installs need clipping configured on the instance.
 </Note>
 
-Clipping takes a long YouTube video, picks the parts that work on their own,
+Clipping takes a long video from your [media library](/general/media-library), picks the parts that work on their own,
 and renders each one as a short vertical video with captions burned in. Every
-clip lands in the [media library](/general/media-library), and if you name
+clip lands in the media library too, and if you name
 channels, a draft post is created for every clip on every channel.
 
 Nothing is scheduled or published for you. The drafts wait on the calendar
@@ -22,10 +22,10 @@ until you review them.
 
 ## Starting a clipping
 
-There is no clipping screen. You ask for it in a chat (or start it [from code](#from-the-public-api-and-the-cli)):
+Upload the video to the media library first. There is no clipping screen: you ask for it in a chat (or start it [from code](#from-the-public-api-and-the-cli)):
 
-- In the [AI agent](/general/agents), paste the YouTube link and say what you
-  want, for example "clip this video into 5 shorts and draft them for my TikTok
+- In the [AI agent](/general/agents), name the uploaded video and say what you
+  want, for example "clip my webinar video into 5 shorts and draft them for my TikTok
   and Instagram".
 - From Claude, ChatGPT, Cursor or another MCP client, say the same thing. The
   client calls the [clipping tools](/mcp/tools#clippingtool) for you.
@@ -40,7 +40,7 @@ You can set three things:
 
 ### Blur or crop
 
-A YouTube video is horizontal and a clip is vertical (1080 by 1920), so the
+Most long videos are horizontal and a clip is vertical (1080 by 1920), so the
 picture has to be fitted.
 
 - **Blur** keeps the whole picture, centred over a blurred copy of itself. It
@@ -57,8 +57,8 @@ finished clips instead.
 
 | Step | What Postiz is doing |
 |---|---|
-| **Analysing** | Reading the video's details and captions, and checking its length against your minutes |
-| **Transcribing** | Transcribing the audio, only when the video has no usable captions |
+| **Analysing** | Reading the video's audio, and checking its length against your minutes |
+| **Transcribing** | Transcribing the audio |
 | **Picking** | Choosing the clips and writing a title and a post text for each |
 | **Rendering** | Cutting each clip, fitting it to vertical and burning in the captions |
 | **Completed** | The clips are in the media library and the drafts are on the calendar |
@@ -102,7 +102,7 @@ is the 180 minute cap below.
 
 | Limit | Value |
 |---|---|
-| Source | YouTube links only. Live streams, private, removed, age restricted and region restricted videos cannot be clipped |
+| Source | MP4 or MOV videos in your media library, with sound. Links to videos on other websites cannot be clipped |
 | Longest video | 180 minutes, and no longer than the clipping minutes you have left |
 | Clips per video | 10 |
 | Clip length | 10 to 90 seconds |
@@ -114,13 +114,14 @@ is the 180 minute cap below.
 
 | Message | What it means |
 |---|---|
-| Only YouTube videos can be clipped | The link is not a `youtube.com` or `youtu.be` address |
+| Only videos from your media library can be clipped | The URL is not a video in your media library. Upload the file and use its URL |
+| This video is still being processed | The upload is still being adjusted, try again when it is ready |
 | Clipping is not available in trial mode | Clipping starts once the trial converts, see [The free trial](/cloud/trial) |
 | No clipping minutes are left on this account for this month | Wait for the monthly reset or [upgrade](/cloud/plans) |
 | This video is N minutes long, more than the clipping minutes left | Pick a shorter video, or upgrade |
 | A clipping is already running, wait for it to finish | One clipping runs at a time |
 | Too many clippings were started today, try again tomorrow | The daily cap of 20 was reached |
-| This video is private, removed, or restricted by age or region | Postiz cannot read the video |
+| This file is not a video with sound | The file has no audio track, or is not a video |
 | No speech was found in this video | Clips are picked from what is said, so a video without speech cannot be clipped |
 | No part of this video works as a short clip | Nothing in the video stands on its own for 10 to 90 seconds |
 
@@ -147,7 +148,7 @@ including [Create Post](/public-api/posts/create).
   <Card title="CLI" icon="terminal" href="/cli/clipping">
     The `clipping:*` commands.
   </Card>
-  <Card title="Clipping example" icon="code" href="/mcp/examples#clip-a-youtube-video-into-draft-posts">
+  <Card title="Clipping example" icon="code" href="/mcp/examples#clip-a-video-into-draft-posts">
     The tool calls behind a clipping, step by step.
   </Card>
 </CardGroup>

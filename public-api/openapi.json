@@ -694,6 +694,16 @@
               "minimum": 0
             },
             "example": 0
+          },
+          {
+            "name": "includeAttachments",
+            "in": "query",
+            "required": false,
+            "description": "Set to true to include each post's attachments (the media already uploaded to Postiz). Default false.",
+            "schema": {
+              "type": "boolean"
+            },
+            "example": true
           }
         ],
         "responses": {
@@ -3059,6 +3069,36 @@
             "nullable": true,
             "description": "Something the user should know about a published post (the same message shown on the post in the calendar). For example, Reddit can publish an image or video post without returning its link: `releaseURL` then points to the subreddit and the post's comments are not posted. `null` otherwise.",
             "example": "Reddit published this post but did not tell us its link, so it links to the subreddit and any comments were not posted."
+          },
+          "attachments": {
+            "type": "array",
+            "description": "Only present when includeAttachments=true. The media attached to the post, in order (an empty array for a post without media). Pass them as the image of a new post to reuse the same media on another channel without re-uploading. Creating a post requires an id on every image, so an attachment listed without an id (possible on some older posts) cannot be reused this way.",
+            "items": {
+              "type": "object",
+              "required": ["path"],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The media id. Omitted when the stored attachment has none."
+                },
+                "path": {
+                  "type": "string",
+                  "description": "URL of the uploaded file"
+                },
+                "alt": {
+                  "type": "string",
+                  "description": "Alt text. Omitted when none was set."
+                },
+                "thumbnail": {
+                  "type": "string",
+                  "description": "URL of the video thumbnail / cover image. Omitted when none was set."
+                },
+                "thumbnailTimestamp": {
+                  "type": "number",
+                  "description": "Position in the video, in milliseconds, the thumbnail was taken from. Omitted when none was set."
+                }
+              }
+            }
           },
           "integration": {
             "type": "object",

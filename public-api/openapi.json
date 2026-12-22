@@ -3072,7 +3072,7 @@
           },
           "attachments": {
             "type": "array",
-            "description": "Only present when includeAttachments=true. The media attached to the post, in order (an empty array for a post without media). Pass them as the image of a new post to reuse the same media on another channel without re-uploading.",
+            "description": "Only present when includeAttachments=true. The media attached to the post, in order (an empty array for a post without media). Pass them as the image of a new post to reuse the same media on another channel without re-uploading. Creating a post requires an id on every image, so an attachment listed without an id (possible on some older posts) cannot be reused this way.",
             "items": {
               "type": "object",
               "required": ["path"],

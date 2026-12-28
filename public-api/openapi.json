@@ -86,6 +86,7 @@
                     "identifier": "x",
                     "picture": "https://uploads.postiz.com/avatar.jpg",
                     "disabled": false,
+                    "refreshNeeded": false,
                     "profile": "nevodavid",
                     "reconnectSuggested": false,
                     "customer": {
@@ -2892,6 +2893,10 @@
           "disabled": {
             "type": "boolean",
             "description": "Whether the integration is disabled"
+          },
+          "refreshNeeded": {
+            "type": "boolean",
+            "description": "True when the channel is disconnected and has to be reconnected in Postiz. Posts to it are accepted, but those that come due before that fail and are not retried"
           },
           "profile": {
             "type": "string",

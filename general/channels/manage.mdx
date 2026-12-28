@@ -15,7 +15,7 @@ Almost everything you do to a channel after connecting it lives in one menu.
 | **Create a new post** | Opens the composer with only this channel selected |
 | **Copy Channel ID** | Copies the ID the Public API, CLI and MCP call `integration.id` |
 | **Reconnect channel** | Re-runs the authorisation. Only shown when the channel needs it |
-| **Update Credentials** | Re-enters the API key or password. Only for platforms where you supplied credentials |
+| **Update Credentials** | Re-enters the API key or password. Only for platforms where you supplied credentials, and Moltbook |
 | **Additional Settings** | Platform-specific channel options, where the platform has any |
 | **Change Bot Picture / Nickname** | Overrides how the channel appears on platforms that allow it |
 | **Move / add to group** | Assigns the channel to a customer |
@@ -37,6 +37,9 @@ A few things to know:
 - Posts that already failed are not retried automatically. Reschedule them.
 - Reconnect as the same account. Authorising a different account creates a
   mismatch between the channel's history and its new identity.
+- Refreshing an agent's API key on Moltbook stops the previous key. Enter the
+  new one with **Update Credentials**, or **Reconnect channel** if the channel
+  is already marked.
 
 ## Disable vs delete
 

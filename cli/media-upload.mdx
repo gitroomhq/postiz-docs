@@ -27,7 +27,7 @@ You must upload media files to Postiz before using them in posts. Many platforms
 
 ## Adjusting Media to Platform Limits
 
-Platforms reject media that is too large, too small or in an encoding they don't accept. Add `--adjust` (off by default) to adjust the file after the upload: videos are scaled to 1080p and re-encoded to MP4, oversized images are scaled down. See [Upload File](/public-api/uploads/upload-file#adjusting-media-to-platform-limits) for the details.
+Platforms reject media that is too large, too small or in an encoding they don't accept. Add `--adjust` (off by default) to adjust the file after the upload: videos are scaled to between 540p and 1080p and re-encoded to MP4, oversized images are scaled down. See [Upload File](/public-api/uploads/upload-file#adjusting-media-to-platform-limits) for the details.
 
 ```bash
 postiz upload video.mp4 --adjust

@@ -45,7 +45,7 @@ Example response:
 
 Platforms reject media that is too large, too small or in an encoding they don't accept. Send the optional `adjust` field as `true` to adjust the file after the upload. It defaults to `false`, which stores the file as uploaded.
 
-- Videos get their short side scaled to 1080 px, up or down, with the long side at most 1920 px. They are re-encoded to H.264 MP4 (yuv420p, at most 60 fps) with AAC audio (128 kbps, 48 kHz) and the metadata moved to the start of the file for streaming.
+- Videos are scaled to a short side between 540 px and 1080 px, with the long side at most 1920 px. A video already in that range keeps its resolution. They are re-encoded to H.264 MP4 (yuv420p, at most 60 fps) with AAC audio (128 kbps, 48 kHz) and the metadata moved to the start of the file for streaming.
 - Images are only scaled down, to a short side of at most 1080 px and a long side of at most 1920 px, and keep their format.
 - GIF, AVIF, BMP and TIFF files are stored as uploaded.
 

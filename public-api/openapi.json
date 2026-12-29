@@ -2175,7 +2175,7 @@
                   "adjust": {
                     "type": "string",
                     "default": "false",
-                    "description": "Adjust the file to the platforms' limits after the upload: videos are scaled to a 1080 px short side (long side at most 1920 px) and re-encoded to H.264 MP4 with AAC audio, images larger than that are scaled down. Runs in the background, poll GET /media/{id}/status for the result. Defaults to false.",
+                    "description": "Adjust the file to the platforms' limits after the upload: videos are scaled to a short side between 540 px and 1080 px (long side at most 1920 px) and re-encoded to H.264 MP4 with AAC audio, images larger than that are scaled down. Runs in the background, poll GET /media/{id}/status for the result. Defaults to false.",
                     "enum": [
                       "true",
                       "false"
@@ -2226,7 +2226,7 @@
                   "adjust": {
                     "type": "boolean",
                     "default": false,
-                    "description": "Adjust the file to the platforms' limits after the upload: videos are scaled to a 1080 px short side (long side at most 1920 px) and re-encoded to H.264 MP4 with AAC audio, images larger than that are scaled down. Runs in the background, poll GET /media/{id}/status for the result. Defaults to false."
+                    "description": "Adjust the file to the platforms' limits after the upload: videos are scaled to a short side between 540 px and 1080 px (long side at most 1920 px) and re-encoded to H.264 MP4 with AAC audio, images larger than that are scaled down. Runs in the background, poll GET /media/{id}/status for the result. Defaults to false."
                   }
                 },
                 "required": [

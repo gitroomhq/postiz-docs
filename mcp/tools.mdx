@@ -238,6 +238,7 @@ Each item of `posts` has:
 | `publishDate` | string | UTC datetime the post is scheduled for |
 | `state` | string | Post state (`QUEUE`, `DRAFT`, `PUBLISHED`, or `ERROR`) |
 | `note` | string | Something the user should know about a published post, for example that Reddit did not return its link, so it links to the subreddit and its comments were not posted. `null` otherwise |
+| `releaseURL` | string | Link of the published post. `null` when it has none |
 | `content` | string | The post content |
 | `settings` | object | The post's current provider-specific settings |
 | `group` | string | The post group ID, shared by this channel's post and its comments |

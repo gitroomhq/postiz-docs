@@ -41,6 +41,26 @@ Each media object in a post's `image` array accepts an optional `alt` field: a t
 
 Providers that support alt text (Instagram, Instagram Standalone, Bluesky, Mastodon, Slack, Tumblr) send it with the image; other providers ignore the field. Instagram applies it to images only (single images and carousel items, up to 1000 characters), not to videos or stories.
 
+## Video cover image (`thumbnail`)
+
+Each media object in a post's `image` array accepts an optional `thumbnail` field: the URL of a JPEG or PNG image to use as the cover of the video. Upload the image via the [uploads endpoint](/public-api/uploads/upload-file) and pass its `path`.
+
+```json
+{
+  "image": [{ "id": "vid-123", "path": "https://uploads.postiz.com/video.mp4", "thumbnail": "https://uploads.postiz.com/cover.jpg" }]
+}
+```
+
+Supported providers:
+
+- **Facebook**: video posts, not stories.
+- **Instagram** and **Instagram Standalone**: Reels (a post with a single video), not carousels or stories.
+- **TikTok Business**.
+- **YouTube**: used when the [`thumbnail` setting](/public-api/providers/youtube#thumbnail) is not set.
+- **Reddit**: required for video posts.
+
+Other providers don't use it as the cover. When both `thumbnail` and `thumbnailTimestamp` are set, `thumbnail` is used on Instagram, Instagram Standalone and TikTok Business.
+
 ## Video cover frame (`thumbnailTimestamp`)
 
 Each media object in a post's `image` array accepts an optional `thumbnailTimestamp` field: the number of milliseconds into the video to use as the cover/thumbnail frame.

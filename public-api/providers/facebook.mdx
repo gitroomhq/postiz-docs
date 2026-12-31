@@ -69,6 +69,29 @@ sets it right after the post goes live.
 - **Best effort.** If Facebook rejects the disclosure, the post stays published
   without it.
 
+## Video cover image
+
+To set the cover of a video post, pass the URL of an uploaded JPEG or PNG image
+as the [`thumbnail`](/public-api/posts/create#video-cover-image-thumbnail) of the
+video in the `image` array:
+
+```json
+"image": [
+  {
+    "id": "vid-123",
+    "path": "https://uploads.postiz.com/launch.mp4",
+    "thumbnail": "https://uploads.postiz.com/cover.jpg"
+  }
+]
+```
+
+- **Video posts only.** Stories ignore it.
+- **Best effort.** If Facebook rejects the image, for example because it is
+  larger than 10 MB, the video is published without it and Facebook picks the
+  cover.
+- **`thumbnailTimestamp` is not supported.** Without a `thumbnail`, Facebook
+  picks the cover.
+
 ## Examples
 
 ### Simple text post

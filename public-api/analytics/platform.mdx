@@ -23,5 +23,5 @@ curl -H "Authorization: your-api-key" \
 ## Common errors
 
 - `500 Internal Server Error`: your organization has no channel with this `id`.
-- Empty array: the channel was deleted or has to be reconnected. Reconnect the channel from the Postiz UI.
+- Empty array: the platform [has no analytics](/general/analytics#platforms-with-analytics) or returned nothing for the period, or the channel was deleted or has to be reconnected. If it has to be reconnected, do that from the Postiz UI.
 - Empty data: some platforms (notably Google My Business) restrict analytics by date range or by profile verification status. The endpoint returns an empty payload rather than an error.

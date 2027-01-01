@@ -95,6 +95,35 @@ unrealistic content do not need it.
 Leaving it `false` does not stop YouTube from adding the label by itself when
 it detects AI-generated content.
 
+## Comments
+
+The first item in `value` is the video, and every item after it is published as
+a comment under the video:
+
+```json
+{
+  "value": [
+    {
+      "content": "Full video description here...",
+      "image": [
+        {
+          "id": "video-id",
+          "path": "https://uploads.postiz.com/video.mp4"
+        }
+      ]
+    },
+    { "content": "Links from the video: https://example.com", "image": [] }
+  ]
+}
+```
+
+Comments can only contain text, and media on them is ignored.
+
+YouTube does not accept comments on private videos, made for kids videos, or
+videos with comments turned off. In that case the video is still published, but
+the post is marked as an error that says so. Do not send the post again, or the
+video will be uploaded twice.
+
 ---
 
 ## Complete Example

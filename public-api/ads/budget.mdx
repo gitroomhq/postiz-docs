@@ -1,0 +1,9 @@
+---
+title: 'Change a Budget'
+openapi: 'POST /ads/accounts/{id}/changes/budget'
+icon: 'coins'
+---
+
+Lowering a budget is applied right away. Raising one adds spend and may wait for an admin, see [how changes are applied](/public-api/ads/status). A budget above the spend limit of the ad account is refused with `OVER_LIMIT`.
+
+`amount` is in the currency of the ad account, in main units. Pass the current budget as `from` to have the change refused when the budget was changed by someone else in the meantime.

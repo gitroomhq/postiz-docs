@@ -1,0 +1,9 @@
+---
+title: 'Get the Ad Network History'
+openapi: 'GET /ads/accounts/{id}/history'
+icon: 'clock-rotate-left'
+---
+
+This is the ad network's own record: changes made in its ads manager or by any other app are in it too. Read it before changing something a person may have just changed.
+
+It answers `400` with the code `NOT_SUPPORTED` for the ad networks that do not share their history, `history` of the [capabilities](/public-api/ads/capabilities) says which do. Who made each change is not returned.

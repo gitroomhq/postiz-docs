@@ -1,0 +1,9 @@
+---
+title: 'Get the Spend Limit'
+openapi: 'GET /ads/accounts/{id}/limit'
+icon: 'shield'
+---
+
+The spend limit is what an admin allows changes made through Postiz to do on the ad account: the highest daily and lifetime budget a change may set, how much a budget may be raised at once, the most all running daily budgets may add up to, the budget of the month, how long a budget rests between changes, the campaigns, ad sets and ads only a person may change, the target cost per result and return on ad spend, and whether agents may apply spending changes without a person approving each one.
+
+`limit` is `null` when no limit was set. Every spending change made through the API then waits for approval.

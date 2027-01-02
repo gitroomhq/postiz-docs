@@ -1,0 +1,19 @@
+---
+title: 'List Campaigns'
+openapi: 'GET /ads/accounts/{id}/campaigns'
+icon: 'list'
+---
+
+`level` chooses what is listed:
+
+| `level` | `parentId` | Lists |
+|---|---|---|
+| `CAMPAIGN` (default) | | The campaigns of the ad account |
+| `ADSET` | A campaign ID | The ad sets (ad groups) of that campaign |
+| `ADSET` | | Every ad set of the ad account |
+| `AD` | An ad set ID | The ads of that ad set |
+| `AD` | | Every ad of the ad account. Where the ad network can not list them all, the ads that spent the most |
+
+`delivery.state` says whether it really delivers, `delivery.switch` is the advertiser's own on/off and `delivery.reason` says why it does not run. A ratio (`ctr`, `cpc`, `costPerResult`) on fewer than 1000 impressions sorts last.
+
+Pass `nextCursor` back as `cursor` for the next page. The IDs are the `entityId` of the change endpoints, and an ad set ID is the `adSetId` of [Create an Ad](/public-api/ads/ad).

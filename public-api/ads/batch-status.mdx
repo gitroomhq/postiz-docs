@@ -1,0 +1,7 @@
+---
+title: 'Pause or Turn On Several'
+openapi: 'POST /ads/accounts/{id}/changes/batch-status'
+icon: 'layer-group'
+---
+
+One change is made per ID, and they share a `groupId`. The answer lists each change and the IDs that could not be changed. Each change is applied or waits for approval on its own, see [how changes are applied](/public-api/ads/status).

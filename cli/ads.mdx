@@ -1,0 +1,128 @@
+---
+title: Ads
+description: 'Read ads results and change campaigns, ad sets and ads from the command line'
+icon: 'rectangle-ad'
+---
+
+The ads manager runs ads on your own ad accounts. The ad network charges the ad account directly, and Postiz takes no fee on ad spend. The commands need ads to be turned on for your workspace and an ad account connected in Postiz.
+
+## Ad Accounts
+
+```bash
+# The ad accounts and the ad networks that can be connected
+postiz ads:accounts
+
+# A URL to connect an ad network: open it in a browser signed in to Postiz
+postiz ads:connect meta
+```
+
+The `id` of an ad account is the `<account>` of every other command.
+
+## Reading
+
+```bash
+# What the ad account supports: goals, targeting, budgets, identities, lead forms
+postiz ads:capabilities <account>
+
+# Results of the whole ad account
+postiz ads:results <account> --from 2027-01-01 --to 2027-01-31
+
+# One campaign, split by country
+postiz ads:results <account> --from 2027-01-01 --to 2027-01-31 \
+  --level CAMPAIGN --entity <campaign-id> --breakdown COUNTRY
+
+# Account check: the problems found and the changes that answer them
+postiz ads:check <account> --from 2027-01-01 --to 2027-01-31
+
+# Campaigns, then the ad sets of one campaign
+postiz ads:campaigns <account> --from 2027-01-01 --to 2027-01-31
+postiz ads:campaigns <account> --from 2027-01-01 --to 2027-01-31 --level ADSET --parent <campaign-id>
+
+# Locations, interests and saved audiences to target
+postiz ads:targeting <account> -t location -q "Germany"
+
+# The spend limit an admin set
+postiz ads:limit <account>
+
+# What changed on the ad network itself
+postiz ads:history <account> --from 2027-01-01 --to 2027-01-07
+```
+
+### Options of `ads:results`
+
+| Flag | Description |
+|------|-------------|
+| `--from`, `--to` | First and last day, `YYYY-MM-DD`, in the timezone of the ad account (required) |
+| `--level`, `--entity` | Read one campaign, ad set or ad instead of the whole ad account |
+| `--breakdown` | `AGE`, `GENDER`, `COUNTRY`, `REGION`, `PLACEMENT`, `DEVICE` or `PLATFORM` |
+| `--increment` | `day` (default) or `week` |
+
+### Options of `ads:campaigns`
+
+| Flag | Description |
+|------|-------------|
+| `--from`, `--to` | First and last day, `YYYY-MM-DD` (required) |
+| `--level` | `CAMPAIGN` (default), `ADSET` or `AD` |
+| `--parent` | With `ADSET` a campaign ID, with `AD` an ad set ID |
+| `--status` | `NOT_ARCHIVED` (default), `ACTIVE`, `PAUSED` or `ALL` |
+| `--sort` | `spend` (default), `results`, `costPerResult`, `ctr`, `cpc` or `name` |
+| `--limit`, `--cursor` | Page size (25 by default, up to 100) and the `nextCursor` of the previous page |
+| `--creative` | Add what each ad shows: text, headline, button, link and a thumbnail URL |
+
+## Changing What Runs
+
+```bash
+postiz ads:pause <account> --level CAMPAIGN --id <campaign-id>
+postiz ads:activate <account> --level ADSET --id <ad-set-id> --reason "Creative approved"
+postiz ads:archive <account> --level AD --id <ad-id>
+postiz ads:budget <account> --level CAMPAIGN --id <campaign-id> -t daily -a 25
+postiz ads:update <account> --level CAMPAIGN --id <campaign-id> --end "2027-02-01T00:00:00Z"
+postiz ads:duplicate <account> --level CAMPAIGN --id <campaign-id> -n "Spring sale (copy)"
+postiz ads:lookalike <account> -n "Buyers lookalike US 1%" --source <audience-id> --country US --percent 1
+```
+
+`ads:pause` and `ads:activate` take `--id` several times to change several at once. Every command that changes something also takes:
+
+| Flag | Description |
+|------|-------------|
+| `--reason` | Why, in one sentence, for whoever approves it |
+| `--idempotency-key` | The same key returns the change it already made instead of a second one |
+| `--finding` | ID of the `ads:check` finding the change answers |
+| `--undo` | ID of the applied change this one takes back |
+
+## Creating
+
+The body comes from a JSON file. The fields are the ones of the API: [Promote a Post](/public-api/ads/promote), [Create a Campaign](/public-api/ads/campaign) and [Create an Ad](/public-api/ads/ad).
+
+```bash
+postiz ads:promote <account> --json ./promote.json     # promote a Postiz post
+postiz ads:campaign <account> --json ./campaign.json   # a new campaign with its ad set and first ad
+postiz ads:ad <account> --json ./ad.json               # a new ad in an existing ad set
+```
+
+```json promote.json
+{
+  "postId": "<postiz-post-id>",
+  "name": "Promote: spring sale post",
+  "goal": "ENGAGEMENT",
+  "budget": { "type": "DAILY", "amount": 10 },
+  "schedule": { "startTime": "2027-02-01T00:00:00Z", "endTime": "2027-02-08T00:00:00Z" },
+  "targeting": {
+    "locations": [{ "id": "US", "name": "United States", "type": "country" }]
+  },
+  "activate": false
+}
+```
+
+Take the goals, declarations and identities from `ads:capabilities`, the targeting options exactly as `ads:targeting` returns them, and media IDs from `postiz media:list`.
+
+## Following Changes
+
+```bash
+postiz ads:changes --status open
+postiz ads:change <change-id>
+```
+
+<Warning>
+Every change is a proposal. Pausing, lowering a budget, an earlier end date, a new name and a copy are applied right away. Turning on, raising a budget, a later end date and anything created with `"activate": true` add spend: they are applied right away only when the spend limit of the ad account lets agents apply them, otherwise the result has the status `PROPOSED` and an `approvalUrl` where an admin approves it in Postiz. Archiving always waits for an admin. Nothing can be approved from the CLI.
+</Warning>

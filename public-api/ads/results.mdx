@@ -1,0 +1,11 @@
+---
+title: 'Get Ads Results'
+openapi: 'GET /ads/accounts/{id}/results'
+icon: 'chart-line'
+---
+
+Without `level` and `entityId` the numbers are of the whole ad account. With both, they are of one campaign, ad set or ad, whose ID comes from [List Campaigns](/public-api/ads/campaigns).
+
+`results` is what the campaign optimizes for, and `resultType` says what that is. `ctr` is a percent. `attribution` says how conversions are counted, for example 7-day click and 1-day view. `coverage` is present when the ad network no longer has the whole range.
+
+`breakdown` takes one of the breakdowns the [capabilities](/public-api/ads/capabilities) list for the ad network.

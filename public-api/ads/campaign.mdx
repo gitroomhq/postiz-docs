@@ -1,0 +1,11 @@
+---
+title: 'Create a Campaign'
+openapi: 'POST /ads/accounts/{id}/changes/campaign'
+icon: 'plus'
+---
+
+Take `creative.identityId`, the goals, the calls to action and the declarations from the [capabilities](/public-api/ads/capabilities), the `creative.media` IDs from [List Media](/public-api/uploads/list-media), and the locations, interests and audiences from [Search Targeting](/public-api/ads/targeting).
+
+For the `LEADS` and `SALES` goals, `conversion` names the lead form or the website event the campaign counts.
+
+The campaign is created paused unless `activate` is `true`. A campaign that starts spending may wait for an admin, see [how changes are applied](/public-api/ads/status).

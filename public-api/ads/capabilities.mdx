@@ -1,0 +1,15 @@
+---
+title: 'Get Ad Account Capabilities'
+openapi: 'GET /ads/accounts/{id}/capabilities'
+icon: 'sliders'
+---
+
+Call this before promoting a post, creating a campaign or adding an ad. It returns what the ad network of the ad account supports: the goals, the goals and link rules of a promoted post, the calls to action, the targeting with its age range, the declarations that must be answered, the minimum budget, the currency and its decimals, how many images or videos an ad takes, what each level can have edited, and the breakdowns it gives.
+
+It also returns:
+
+- `identities`: who an ad can run as (Pages, Instagram accounts, profiles). The `id` is the `creative.identityId` of a new campaign or ad.
+- `leadForms`: the lead forms of the ad account with their name and how many people filled them. What people wrote in a form is never returned by the API.
+- `conversionEvents`: the website events a `SALES` or `LEADS` campaign can count.
+
+Read the values from this endpoint instead of hard-coding them: they differ per ad network and per ad account.

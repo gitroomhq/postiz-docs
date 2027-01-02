@@ -1,0 +1,32 @@
+---
+title: 'List Ad Accounts'
+openapi: 'GET /ads/accounts'
+icon: 'rectangle-ad'
+---
+
+The ads manager runs ads on the organization's own ad accounts. The ad network charges the ad account directly, and Postiz takes no fee on ad spend.
+
+The `id` of an ad account is the `{id}` of every other ads endpoint. `networks` lists the ad networks that can be connected on the instance, see [Get an Ad Network Connect URL](/public-api/ads/connect). When `connection.refreshNeeded` is `true`, the ad network has to be connected again before the ad account answers.
+
+<Note>
+The ads endpoints answer `404` with the code `ADS_DISABLED` when ads are not turned on for the organization.
+</Note>
+
+## Errors
+
+A refusal has a `message`, a `code`, `retryable` and sometimes `validValues`:
+
+| `code` | Meaning |
+|---|---|
+| `INVALID` | A value of the request is not accepted. `validValues` lists what is, when there is a list |
+| `NOT_FOUND` | The ad account, campaign, ad set, ad or change does not exist |
+| `NOT_SUPPORTED` | The ad network can not do this |
+| `OVER_LIMIT` | The change is above the spend limit of the ad account |
+| `PROTECTED` | An admin protected it: only a person may change it |
+| `TOKEN_EXPIRED` | The ad network has to be connected again in Postiz |
+| `RATE_LIMITED`, `UNAVAILABLE` | Try again later (`retryable` is `true`) |
+| `ADS_DISABLED` | Ads are not turned on for the organization |
+
+## Money and dates
+
+Money is in the currency of the ad account, in main units: `10.5` is $10.50. Days are in the timezone of the ad account. The numbers can be up to 15 minutes old, `fetchedAt` says when the ad network was read.

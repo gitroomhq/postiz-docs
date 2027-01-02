@@ -1,0 +1,27 @@
+---
+title: 'Pause, Turn On or Archive'
+openapi: 'POST /ads/accounts/{id}/changes/status'
+icon: 'power-off'
+---
+
+Every change made through the API is a proposal, and it is recorded as made by an agent. The answer has a `status`:
+
+| `status` | Meaning |
+|---|---|
+| `APPROVED`, `APPLYING`, `APPLIED` | It is applied, or on its way to the ad network |
+| `PROPOSED` | It waits for an admin to approve it in Postiz. The answer has an `approvalUrl` to give them |
+| `WAITING_FOR_POST` | A promotion that waits for its scheduled post to be published |
+
+Whether a change waits depends on what it does to the spend:
+
+- Pausing, lowering a budget, an earlier end date, a new name, a copy and a lookalike audience spend nothing more. They are applied right away.
+- Turning on, raising a budget, a later end date and anything created with `activate: true` add spend. They are applied right away only when the spend limit of the ad account lets agents apply them, see [Get the Spend Limit](/public-api/ads/limit). Otherwise they wait for an admin.
+- Archiving always waits for an admin.
+
+Nothing can be approved or rejected through the API. Follow a change with [Get an Ad Change](/public-api/ads/change).
+
+## This endpoint
+
+`PAUSED` pauses, `ACTIVE` turns on and `ARCHIVED` archives. Where the ad network has no archive it deletes instead, which can not be undone: `remove` of the [capabilities](/public-api/ads/capabilities) says which.
+
+To take back an applied change, send the opposite status with the ID of that change as `undoOf`.

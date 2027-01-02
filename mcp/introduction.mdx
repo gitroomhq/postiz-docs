@@ -57,8 +57,22 @@ sequenceDiagram
 | `automationDeleteTool` | Delete a comment automation |
 | `postAutomationTool` | Set, change or remove the automation that answers the comments of a post |
 | `postAutomationRunsTool` | Show which automation a post uses and the comments it answered |
+| `adAccountsListTool` | List the ad accounts managed in Postiz and the ad networks that can be connected |
+| `adsConnectTool` | Get a link for connecting an ad network |
+| `adsCapabilitiesTool` | Read what an ad account supports, its identities, lead forms and conversion events |
+| `adsResultsTool` | Read the results of an ad account, campaign, ad set or ad, or run the account check |
+| `adCampaignsListTool` | List campaigns, ad sets and ads with their status, budget and numbers |
+| `adsTargetingSearchTool` | Find the locations, interests and saved audiences an ad can target |
+| `adSpendLimitTool` | Read the spend limit and goals of an ad account |
+| `adChangeProposeTool` | Pause, turn on, archive, change a budget, rename, end, copy, or make a lookalike audience |
+| `promotePostTool` | Promote a Postiz post as an ad |
+| `adCampaignCreateTool` | Create a campaign with its ad set and first ad |
+| `adCreateTool` | Add a new ad to an existing ad set |
+| `adChangesListTool` | Follow the changes made to ads through Postiz, or read the ad network's own history |
 
 The five automation tools are listed only when automations are turned on for the instance, and only on the general endpoints under [Connecting](#connecting), not on the MCP endpoints of a single platform. An automation answers the people who comment on a post with a public reply, a private message or both, see [Create an Automation](/public-api/automations/create).
+
+The twelve ads tools are listed only when ads are turned on for the instance. They are on the endpoints that take an API key and on `/mcp-oauth-dynamic`, and not on the directory endpoints of Claude and ChatGPT or on the MCP endpoints of a single platform. Every change an agent makes to ads is a proposal: what adds spend waits for an admin to approve it in Postiz unless the spend limit of the ad account lets agents apply it, see [Pause, Turn On or Archive](/public-api/ads/status).
 
 ## Authentication
 

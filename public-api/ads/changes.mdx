@@ -1,0 +1,19 @@
+---
+title: 'List Ad Changes'
+openapi: 'GET /ads/changes'
+icon: 'list-check'
+---
+
+The changes made to ads through Postiz, by people and by agents, newest first. Pass `nextCursor` back as `before` for the next page.
+
+| `status` | Meaning |
+|---|---|
+| `WAITING_FOR_POST` | A promotion that waits for its post to be published |
+| `PROPOSED` | It waits for an admin to approve it |
+| `APPROVED`, `APPLYING` | It is on its way to the ad network |
+| `APPLIED` | Done |
+| `REJECTED` | An admin declined it. `note` says why |
+| `WITHDRAWN` | Whoever asked took it back |
+| `EXPIRED` | Nobody approved it within 14 days |
+| `DRIFTED` | It was changed on the ad network since it was proposed. Propose it again |
+| `FAILED` | `error` says why |

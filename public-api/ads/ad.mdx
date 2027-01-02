@@ -1,0 +1,9 @@
+---
+title: 'Create an Ad'
+openapi: 'POST /ads/accounts/{id}/changes/ad'
+icon: 'square-plus'
+---
+
+Find the ad set with [List Campaigns](/public-api/ads/campaigns) and level `ADSET`. To start a new campaign instead, use [Create a Campaign](/public-api/ads/campaign).
+
+The ad is created paused unless `activate` is `true`. On an ad network whose ads have no status of their own, an ad added to a running ad set runs at once, so it is treated as a change that adds spend.

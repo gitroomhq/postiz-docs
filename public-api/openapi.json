@@ -61,6 +61,10 @@
     {
       "name": "Automations",
       "description": "Answer the people who comment on a post with a public reply, a private message or both"
+    },
+    {
+      "name": "Ads",
+      "description": "Read the results of the organization's ad accounts and propose changes to what runs on them"
     }
   ],
   "paths": {
@@ -3564,6 +3568,2677 @@
           }
         }
       }
+    },
+    "/ads/accounts": {
+      "get": {
+        "tags": [
+          "Ads"
+        ],
+        "summary": "List ad accounts",
+        "description": "Returns the ad accounts the organization manages in Postiz, and the ad networks that can be connected.",
+        "operationId": "listAdAccounts",
+        "responses": {
+          "200": {
+            "description": "The ad accounts and the ad networks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "adAccounts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "ID of the ad account in Postiz"
+                          },
+                          "connectionId": {
+                            "type": "string"
+                          },
+                          "provider": {
+                            "type": "string",
+                            "description": "The ad network"
+                          },
+                          "externalId": {
+                            "type": "string",
+                            "description": "The ad network's ID"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "currency": {
+                            "type": "string"
+                          },
+                          "timezoneName": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "platformStatus": {
+                            "type": "string"
+                          },
+                          "business": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "connection": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "refreshNeeded": {
+                                "type": "boolean",
+                                "description": "`true` when the ad network must be connected again"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "networks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "identifier": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "channels": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The channels whose posts it promotes"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ad account not found, or ads are not turned on for the organization (`ADS_DISABLED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ads/networks/{network}/url": {
+      "get": {
+        "tags": [
+          "Ads"
+        ],
+        "summary": "Get an ad network connect URL",
+        "description": "Returns a URL where a person signs in to the ad network, approves the access and chooses the ad accounts Postiz manages. They must open it in a browser where they are signed in to Postiz.",
+        "operationId": "getAdsConnectUrl",
+        "parameters": [
+          {
+            "name": "network",
+            "in": "path",
+            "required": true,
+            "description": "Identifier of the ad network, from the `networks` of List Ad Accounts",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ad account not found, or ads are not turned on for the organization (`ADS_DISABLED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ads/accounts/{id}/capabilities": {
+      "get": {
+        "tags": [
+          "Ads"
+        ],
+        "summary": "Get ad account capabilities",
+        "description": "Returns what the ad network of the ad account supports, the identities its ads can run as, its lead forms and its conversion events.",
+        "operationId": "getAdsCapabilities",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the ad account, from List Ad Accounts",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The capabilities",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "What the ad network supports (goals, targeting, budgets, declarations, media, what can be edited...), plus the fields below",
+                  "properties": {
+                    "identities": {
+                      "type": "array",
+                      "description": "Who an ad can run as (Pages, Instagram accounts, profiles)",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "leadForms": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "leads": {
+                            "type": "number",
+                            "description": "How many people filled it"
+                          }
+                        }
+                      }
+                    },
+                    "conversionEvents": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ad account not found, or ads are not turned on for the organization (`ADS_DISABLED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The connection to the ad network must be connected again in Postiz (`TOKEN_EXPIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The ad network is rate limiting, try again later (`RATE_LIMITED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ads/accounts/{id}/results": {
+      "get": {
+        "tags": [
+          "Ads"
+        ],
+        "summary": "Get ads results",
+        "description": "Returns the numbers of an ad account, or of one campaign, ad set or ad, over a date range: in total and per day or week, optionally split by a breakdown.",
+        "operationId": "getAdsResults",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the ad account, from List Ad Accounts",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "description": "First day, `YYYY-MM-DD`, in the ad account's timezone",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "description": "Last day (included), `YYYY-MM-DD`, at most 366 days after `from`",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "required": false,
+            "description": "With `entityId`: read one campaign, ad set or ad",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CAMPAIGN",
+                "ADSET",
+                "AD"
+              ]
+            }
+          },
+          {
+            "name": "entityId",
+            "in": "query",
+            "required": false,
+            "description": "ID of the campaign, ad set or ad, with `level`",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "breakdown",
+            "in": "query",
+            "required": false,
+            "description": "Split the numbers by this",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "AGE",
+                "GENDER",
+                "COUNTRY",
+                "REGION",
+                "PLACEMENT",
+                "DEVICE",
+                "PLATFORM"
+              ]
+            }
+          },
+          {
+            "name": "timeIncrement",
+            "in": "query",
+            "required": false,
+            "description": "Rows per day (default) or per week",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "day",
+                "week"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "currency": {
+                      "type": "string"
+                    },
+                    "totals": {
+                      "$ref": "#/components/schemas/AdsMetrics"
+                    },
+                    "daily": {
+                      "type": "array",
+                      "description": "One row per day or week, each with its `date`",
+                      "items": {
+                        "$ref": "#/components/schemas/AdsMetrics"
+                      }
+                    },
+                    "breakdown": {
+                      "type": "object",
+                      "properties": {
+                        "by": {
+                          "type": "string"
+                        },
+                        "rows": {
+                          "type": "array",
+                          "description": "Largest spend first, each with its `key` and `label`",
+                          "items": {
+                            "$ref": "#/components/schemas/AdsMetrics"
+                          }
+                        }
+                      }
+                    },
+                    "coverage": {
+                      "type": "object",
+                      "description": "The part of the range the ad network still has, when it is not all of it"
+                    },
+                    "fetchedAt": {
+                      "type": "string",
+                      "description": "When the ad network was read"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the ad network does not support it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ad account not found, or ads are not turned on for the organization (`ADS_DISABLED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The connection to the ad network must be connected again in Postiz (`TOKEN_EXPIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The ad network is rate limiting, try again later (`RATE_LIMITED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ads/accounts/{id}/check": {
+      "get": {
+        "tags": [
+          "Ads"
+        ],
+        "summary": "Run the account check",
+        "description": "Looks for problems in an ad account over a date range (spend without results, ads people have seen too often, rejected ads, pacing...) and returns each finding with its numbers and, when a change answers it, the change to propose.",
+        "operationId": "getAdsCheck",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the ad account, from List Ad Accounts",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "description": "First day, `YYYY-MM-DD`, in the ad account's timezone",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "description": "Last day (included), `YYYY-MM-DD`, at most 366 days after `from`",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The findings of the account check",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the ad network does not support it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ad account not found, or ads are not turned on for the organization (`ADS_DISABLED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The connection to the ad network must be connected again in Postiz (`TOKEN_EXPIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The ad network is rate limiting, try again later (`RATE_LIMITED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ads/accounts/{id}/campaigns": {
+      "get": {
+        "tags": [
+          "Ads"
+        ],
+        "summary": "List campaigns",
+        "description": "Returns a page of the campaigns, ad sets or ads of an ad account with their status, delivery, budget and numbers over a date range.",
+        "operationId": "listAdsCampaigns",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the ad account, from List Ad Accounts",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "description": "First day, `YYYY-MM-DD`, in the ad account's timezone",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "description": "Last day (included), `YYYY-MM-DD`, at most 366 days after `from`",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "required": false,
+            "description": "`CAMPAIGN` (default), `ADSET` or `AD`",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CAMPAIGN",
+                "ADSET",
+                "AD"
+              ]
+            }
+          },
+          {
+            "name": "parentId",
+            "in": "query",
+            "required": false,
+            "description": "With `ADSET`: a campaign ID. With `AD`: an ad set ID. Without it: the whole ad account",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "`NOT_ARCHIVED` by default",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "PAUSED",
+                "NOT_ARCHIVED",
+                "ALL"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "`spend` by default, largest first",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "spend",
+                "results",
+                "costPerResult",
+                "ctr",
+                "cpc",
+                "name"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many per page, 25 by default",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "`nextCursor` of the previous page",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeCreative",
+            "in": "query",
+            "required": false,
+            "description": "`true` adds what each ad shows: text, headline, button, link and a thumbnail URL",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of campaigns, ad sets or ads",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "currency": {
+                      "type": "string"
+                    },
+                    "level": {
+                      "type": "string",
+                      "enum": [
+                        "CAMPAIGN",
+                        "ADSET",
+                        "AD"
+                      ]
+                    },
+                    "levelName": {
+                      "type": "string",
+                      "description": "The ad network's own name for the level"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdsEntity"
+                      }
+                    },
+                    "total": {
+                      "type": "number"
+                    },
+                    "nextCursor": {
+                      "type": "string",
+                      "description": "Missing on the last page"
+                    },
+                    "fetchedAt": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the ad network does not support it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ad account not found, or ads are not turned on for the organization (`ADS_DISABLED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The connection to the ad network must be connected again in Postiz (`TOKEN_EXPIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The ad network is rate limiting, try again later (`RATE_LIMITED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ads/accounts/{id}/targeting": {
+      "get": {
+        "tags": [
+          "Ads"
+        ],
+        "summary": "Search targeting",
+        "description": "Finds the locations, interests or saved audiences an ad can target on an ad account.",
+        "operationId": "searchAdsTargeting",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the ad account, from List Ad Accounts",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": true,
+            "description": "What to search",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "location",
+                "interest",
+                "audience"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "What to search, at least 2 characters. Empty with `audience` lists every saved audience",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The options found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdsTargetingOption"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ad account not found, or ads are not turned on for the organization (`ADS_DISABLED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The connection to the ad network must be connected again in Postiz (`TOKEN_EXPIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The ad network is rate limiting, try again later (`RATE_LIMITED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ads/accounts/{id}/limit": {
+      "get": {
+        "tags": [
+          "Ads"
+        ],
+        "summary": "Get the spend limit",
+        "description": "Returns the spend limit and goals an admin set for the ad account. It can only be changed by an admin, in Postiz.",
+        "operationId": "getAdsSpendLimit",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the ad account, from List Ad Accounts",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The spend limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "currency": {
+                      "type": "string"
+                    },
+                    "currencyDecimals": {
+                      "type": "number"
+                    },
+                    "limit": {
+                      "type": "object",
+                      "nullable": true,
+                      "description": "`null` when no limit was set: every spending change made through the API then waits for approval"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ad account not found, or ads are not turned on for the organization (`ADS_DISABLED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ads/accounts/{id}/history": {
+      "get": {
+        "tags": [
+          "Ads"
+        ],
+        "summary": "Get the ad network history",
+        "description": "Returns what changed on the ad network itself over a date range, by anyone and in any tool, for the ad networks that share it (`history` of the capabilities).",
+        "operationId": "getAdsHistory",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the ad account, from List Ad Accounts",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "description": "First day, `YYYY-MM-DD`, in the ad account's timezone",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "description": "Last day (included), `YYYY-MM-DD`, at most 366 days after `from`",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The changes, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "time": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "level": {
+                        "type": "string",
+                        "enum": [
+                          "CAMPAIGN",
+                          "ADSET",
+                          "AD"
+                        ]
+                      },
+                      "entityId": {
+                        "type": "string"
+                      },
+                      "entityName": {
+                        "type": "string"
+                      },
+                      "event": {
+                        "type": "string",
+                        "description": "The ad network's words for what happened"
+                      },
+                      "from": {
+                        "type": "string"
+                      },
+                      "to": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the ad network does not support it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ad account not found, or ads are not turned on for the organization (`ADS_DISABLED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The connection to the ad network must be connected again in Postiz (`TOKEN_EXPIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The ad network is rate limiting, try again later (`RATE_LIMITED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ads/changes": {
+      "get": {
+        "tags": [
+          "Ads"
+        ],
+        "summary": "List ad changes",
+        "description": "Returns the changes made to ads through Postiz, newest first.",
+        "operationId": "listAdsChanges",
+        "parameters": [
+          {
+            "name": "adAccountId",
+            "in": "query",
+            "required": false,
+            "description": "Only this ad account's changes",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "`open`: still on their way. `closed`: applied, refused or stopped. `all` by default",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "closed",
+                "all"
+              ]
+            }
+          },
+          {
+            "name": "actor",
+            "in": "query",
+            "required": false,
+            "description": "Only the changes agents (the API and the MCP), or people, asked for",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "agent",
+                "person"
+              ]
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "description": "Only this kind of change",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PAUSE",
+                "ACTIVATE",
+                "SET_BUDGET",
+                "ARCHIVE",
+                "BOOST_POST",
+                "CREATE_CAMPAIGN",
+                "CREATE_AD",
+                "DUPLICATE",
+                "UPDATE",
+                "CREATE_AUDIENCE"
+              ]
+            }
+          },
+          {
+            "name": "riskClass",
+            "in": "query",
+            "required": false,
+            "description": "Only this risk class",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "REDUCES_SPEND",
+                "NO_SPEND",
+                "ADDS_SPEND",
+                "DESTRUCTIVE"
+              ]
+            }
+          },
+          {
+            "name": "groupId",
+            "in": "query",
+            "required": false,
+            "description": "Only the changes proposed together",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "Created on or after this day, `YYYY-MM-DD` (UTC)",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "Created on or before this day, `YYYY-MM-DD` (UTC)",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many, 100 by default",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "description": "`nextCursor` of the previous page",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The changes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "changes": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdsChange"
+                      }
+                    },
+                    "nextCursor": {
+                      "type": "string",
+                      "description": "Missing on the last page"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ad account not found, or ads are not turned on for the organization (`ADS_DISABLED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ads/changes/{id}": {
+      "get": {
+        "tags": [
+          "Ads"
+        ],
+        "summary": "Get an ad change",
+        "description": "Returns one change with its details and what the ad network created.",
+        "operationId": "getAdsChange",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the change",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsChange"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ad account not found, or ads are not turned on for the organization (`ADS_DISABLED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ads/accounts/{id}/changes/status": {
+      "post": {
+        "tags": [
+          "Ads"
+        ],
+        "summary": "Pause, turn on or archive",
+        "description": "Proposes to pause, turn on or archive a campaign, ad set or ad.",
+        "operationId": "proposeAdsStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the ad account, from List Ad Accounts",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "level",
+                  "entityId",
+                  "status"
+                ],
+                "properties": {
+                  "level": {
+                    "type": "string",
+                    "enum": [
+                      "CAMPAIGN",
+                      "ADSET",
+                      "AD"
+                    ]
+                  },
+                  "entityId": {
+                    "type": "string",
+                    "description": "ID of the campaign, ad set or ad, from List Campaigns"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ACTIVE",
+                      "PAUSED",
+                      "ARCHIVED"
+                    ]
+                  },
+                  "undoOf": {
+                    "type": "string",
+                    "description": "ID of the applied change this one takes back"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "Why, in one sentence, for whoever approves it"
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "description": "The same key returns the change it already made instead of a second one. Letters, digits and `_ . : -`"
+                  },
+                  "findingId": {
+                    "type": "string",
+                    "description": "The `id` of the account check finding this change answers"
+                  }
+                }
+              },
+              "example": {
+                "level": "CAMPAIGN",
+                "entityId": "120210000000000000",
+                "status": "PAUSED",
+                "reason": "No results in 7 days"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The change. `status` says whether it was applied or waits for approval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the ad network does not support it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ad account not found, or ads are not turned on for the organization (`ADS_DISABLED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The connection to the ad network must be connected again in Postiz (`TOKEN_EXPIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The ad network is rate limiting, try again later (`RATE_LIMITED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Over the spend limit of the ad account (`OVER_LIMIT`), or only a person may change it (`PROTECTED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ads/accounts/{id}/changes/batch-status": {
+      "post": {
+        "tags": [
+          "Ads"
+        ],
+        "summary": "Pause or turn on several",
+        "description": "Proposes to pause or turn on several campaigns, ad sets or ads of one level at once: one change each, proposed together.",
+        "operationId": "proposeAdsBatchStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the ad account, from List Ad Accounts",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "level",
+                  "entityIds",
+                  "status"
+                ],
+                "properties": {
+                  "level": {
+                    "type": "string",
+                    "enum": [
+                      "CAMPAIGN",
+                      "ADSET",
+                      "AD"
+                    ]
+                  },
+                  "entityIds": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ACTIVE",
+                      "PAUSED"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "Why, in one sentence, for whoever approves it"
+                  }
+                }
+              },
+              "example": {
+                "level": "AD",
+                "entityIds": [
+                  "120210000000000001",
+                  "120210000000000002"
+                ],
+                "status": "PAUSED"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Each change that was made, their shared `groupId`, and the IDs that could not be changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the ad network does not support it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ad account not found, or ads are not turned on for the organization (`ADS_DISABLED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The connection to the ad network must be connected again in Postiz (`TOKEN_EXPIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The ad network is rate limiting, try again later (`RATE_LIMITED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Over the spend limit of the ad account (`OVER_LIMIT`), or only a person may change it (`PROTECTED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ads/accounts/{id}/changes/budget": {
+      "post": {
+        "tags": [
+          "Ads"
+        ],
+        "summary": "Change a budget",
+        "description": "Proposes a new daily or lifetime budget for a campaign or an ad set.",
+        "operationId": "proposeAdsBudget",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the ad account, from List Ad Accounts",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "level",
+                  "entityId",
+                  "type",
+                  "amount"
+                ],
+                "properties": {
+                  "level": {
+                    "type": "string",
+                    "enum": [
+                      "CAMPAIGN",
+                      "ADSET"
+                    ]
+                  },
+                  "entityId": {
+                    "type": "string",
+                    "description": "ID of the campaign, ad set or ad, from List Campaigns"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "DAILY",
+                      "LIFETIME"
+                    ]
+                  },
+                  "amount": {
+                    "type": "number",
+                    "description": "In the ad account's currency, main units (10.5 is $10.50)"
+                  },
+                  "from": {
+                    "type": "number",
+                    "description": "The budget the amount was worked out from. The change is refused when the budget is another one now"
+                  },
+                  "undoOf": {
+                    "type": "string",
+                    "description": "ID of the applied change this one takes back"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "Why, in one sentence, for whoever approves it"
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "description": "The same key returns the change it already made instead of a second one. Letters, digits and `_ . : -`"
+                  },
+                  "findingId": {
+                    "type": "string",
+                    "description": "The `id` of the account check finding this change answers"
+                  }
+                }
+              },
+              "example": {
+                "level": "CAMPAIGN",
+                "entityId": "120210000000000000",
+                "type": "DAILY",
+                "amount": 25
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The change. `status` says whether it was applied or waits for approval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the ad network does not support it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ad account not found, or ads are not turned on for the organization (`ADS_DISABLED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The connection to the ad network must be connected again in Postiz (`TOKEN_EXPIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The ad network is rate limiting, try again later (`RATE_LIMITED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Over the spend limit of the ad account (`OVER_LIMIT`), or only a person may change it (`PROTECTED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ads/accounts/{id}/changes/update": {
+      "post": {
+        "tags": [
+          "Ads"
+        ],
+        "summary": "Rename or change the end date",
+        "description": "Proposes a new name, a new or removed end date, or locations to leave out, for a campaign, ad set or ad. What each level allows is in `edit` of the capabilities.",
+        "operationId": "proposeAdsUpdate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the ad account, from List Ad Accounts",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "level",
+                  "entityId"
+                ],
+                "properties": {
+                  "level": {
+                    "type": "string",
+                    "enum": [
+                      "CAMPAIGN",
+                      "ADSET",
+                      "AD"
+                    ]
+                  },
+                  "entityId": {
+                    "type": "string",
+                    "description": "ID of the campaign, ad set or ad, from List Campaigns"
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "endTime": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "removeEndTime": {
+                    "type": "boolean",
+                    "description": "`true` removes the end date"
+                  },
+                  "excludeLocations": {
+                    "type": "array",
+                    "maxItems": 50,
+                    "items": {
+                      "$ref": "#/components/schemas/AdsTargetingOption"
+                    },
+                    "description": "Locations to leave out, from the targeting search"
+                  },
+                  "undoOf": {
+                    "type": "string",
+                    "description": "ID of the applied change this one takes back"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "Why, in one sentence, for whoever approves it"
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "description": "The same key returns the change it already made instead of a second one. Letters, digits and `_ . : -`"
+                  },
+                  "findingId": {
+                    "type": "string",
+                    "description": "The `id` of the account check finding this change answers"
+                  }
+                }
+              },
+              "example": {
+                "level": "CAMPAIGN",
+                "entityId": "120210000000000000",
+                "endTime": "2027-02-01T00:00:00.000Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The change. `status` says whether it was applied or waits for approval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the ad network does not support it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ad account not found, or ads are not turned on for the organization (`ADS_DISABLED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The connection to the ad network must be connected again in Postiz (`TOKEN_EXPIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The ad network is rate limiting, try again later (`RATE_LIMITED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Over the spend limit of the ad account (`OVER_LIMIT`), or only a person may change it (`PROTECTED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ads/accounts/{id}/changes/duplicate": {
+      "post": {
+        "tags": [
+          "Ads"
+        ],
+        "summary": "Duplicate",
+        "description": "Proposes a paused copy of a campaign, ad set or ad next to the original, for the ad networks that can copy (`duplicate` of the capabilities).",
+        "operationId": "proposeAdsDuplicate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the ad account, from List Ad Accounts",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "level",
+                  "entityId",
+                  "name"
+                ],
+                "properties": {
+                  "level": {
+                    "type": "string",
+                    "enum": [
+                      "CAMPAIGN",
+                      "ADSET",
+                      "AD"
+                    ]
+                  },
+                  "entityId": {
+                    "type": "string",
+                    "description": "ID of the campaign, ad set or ad, from List Campaigns"
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "Why, in one sentence, for whoever approves it"
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "description": "The same key returns the change it already made instead of a second one. Letters, digits and `_ . : -`"
+                  },
+                  "findingId": {
+                    "type": "string",
+                    "description": "The `id` of the account check finding this change answers"
+                  }
+                }
+              },
+              "example": {
+                "level": "CAMPAIGN",
+                "entityId": "120210000000000000",
+                "name": "Spring sale (copy)"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The change. `status` says whether it was applied or waits for approval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the ad network does not support it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ad account not found, or ads are not turned on for the organization (`ADS_DISABLED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The connection to the ad network must be connected again in Postiz (`TOKEN_EXPIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The ad network is rate limiting, try again later (`RATE_LIMITED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Over the spend limit of the ad account (`OVER_LIMIT`), or only a person may change it (`PROTECTED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ads/accounts/{id}/changes/lookalike": {
+      "post": {
+        "tags": [
+          "Ads"
+        ],
+        "summary": "Create a lookalike audience",
+        "description": "Proposes a lookalike of a saved audience in one country, for the ad networks that have them.",
+        "operationId": "proposeAdsLookalike",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the ad account, from List Ad Accounts",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "sourceAudienceId",
+                  "country",
+                  "percent"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "sourceAudienceId": {
+                    "type": "string",
+                    "description": "ID of a saved audience, from the targeting search with type `audience`"
+                  },
+                  "country": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$",
+                    "description": "Two-letter country code"
+                  },
+                  "percent": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10,
+                    "description": "1 is the closest to the source"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "Why, in one sentence, for whoever approves it"
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "description": "The same key returns the change it already made instead of a second one. Letters, digits and `_ . : -`"
+                  },
+                  "findingId": {
+                    "type": "string",
+                    "description": "The `id` of the account check finding this change answers"
+                  }
+                }
+              },
+              "example": {
+                "name": "Buyers lookalike US 1%",
+                "sourceAudienceId": "120210000000000009",
+                "country": "US",
+                "percent": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The change. `status` says whether it was applied or waits for approval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the ad network does not support it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ad account not found, or ads are not turned on for the organization (`ADS_DISABLED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The connection to the ad network must be connected again in Postiz (`TOKEN_EXPIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The ad network is rate limiting, try again later (`RATE_LIMITED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Over the spend limit of the ad account (`OVER_LIMIT`), or only a person may change it (`PROTECTED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ads/accounts/{id}/changes/boost": {
+      "post": {
+        "tags": [
+          "Ads"
+        ],
+        "summary": "Promote a post",
+        "description": "Proposes to promote a Postiz post as an ad: a published post, or a scheduled one, which is promoted once it is published. It creates a campaign, an ad set and an ad on the ad network.",
+        "operationId": "proposeAdsBoost",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the ad account, from List Ad Accounts",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "postId",
+                  "name",
+                  "goal",
+                  "budget",
+                  "schedule",
+                  "targeting",
+                  "activate"
+                ],
+                "properties": {
+                  "postId": {
+                    "type": "string",
+                    "description": "ID of the Postiz post"
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Name of the campaign"
+                  },
+                  "goal": {
+                    "type": "string",
+                    "enum": [
+                      "AWARENESS",
+                      "TRAFFIC",
+                      "ENGAGEMENT",
+                      "VIDEO_VIEWS",
+                      "LEADS",
+                      "SALES"
+                    ],
+                    "description": "One of the goals the capabilities list"
+                  },
+                  "budget": {
+                    "$ref": "#/components/schemas/AdsBudget"
+                  },
+                  "schedule": {
+                    "type": "object",
+                    "properties": {
+                      "startTime": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "endTime": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    }
+                  },
+                  "targeting": {
+                    "$ref": "#/components/schemas/AdsTargeting"
+                  },
+                  "declarations": {
+                    "type": "object",
+                    "description": "The answers to the ad network's declarations (`declarations` of the capabilities)",
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "conversion": {
+                    "type": "object",
+                    "description": "What `LEADS` and `SALES` count",
+                    "properties": {
+                      "eventId": {
+                        "type": "string"
+                      },
+                      "leadFormId": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "activate": {
+                    "type": "boolean",
+                    "description": "`true` starts delivering once created, `false` leaves it paused"
+                  },
+                  "link": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Only where `boost.link` of the capabilities is true"
+                  },
+                  "callToAction": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "Why, in one sentence, for whoever approves it"
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "description": "The same key returns the change it already made instead of a second one. Letters, digits and `_ . : -`"
+                  },
+                  "findingId": {
+                    "type": "string",
+                    "description": "The `id` of the account check finding this change answers"
+                  }
+                }
+              },
+              "example": {
+                "postId": "cm4x0000000000000000000",
+                "name": "Promote: spring sale post",
+                "goal": "ENGAGEMENT",
+                "budget": {
+                  "type": "DAILY",
+                  "amount": 10
+                },
+                "schedule": {
+                  "startTime": "2027-02-01T00:00:00.000Z",
+                  "endTime": "2027-02-08T00:00:00.000Z"
+                },
+                "targeting": {
+                  "locations": [
+                    {
+                      "id": "US",
+                      "name": "United States",
+                      "type": "country"
+                    }
+                  ],
+                  "ageMin": 18,
+                  "ageMax": 45
+                },
+                "activate": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The change. `status` says whether it was applied or waits for approval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the ad network does not support it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ad account not found, or ads are not turned on for the organization (`ADS_DISABLED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The connection to the ad network must be connected again in Postiz (`TOKEN_EXPIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The ad network is rate limiting, try again later (`RATE_LIMITED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Over the spend limit of the ad account (`OVER_LIMIT`), or only a person may change it (`PROTECTED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ads/accounts/{id}/changes/campaign": {
+      "post": {
+        "tags": [
+          "Ads"
+        ],
+        "summary": "Create a campaign",
+        "description": "Proposes a new campaign with its ad set and first ad, from new text, media of the media library, a link and a call to action. The ad is only shown as an ad, it is not posted on the profile.",
+        "operationId": "proposeAdsCampaign",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the ad account, from List Ad Accounts",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "goal",
+                  "budget",
+                  "schedule",
+                  "targeting",
+                  "creative",
+                  "activate"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "Name of the campaign"
+                  },
+                  "goal": {
+                    "type": "string",
+                    "enum": [
+                      "AWARENESS",
+                      "TRAFFIC",
+                      "ENGAGEMENT",
+                      "VIDEO_VIEWS",
+                      "LEADS",
+                      "SALES"
+                    ],
+                    "description": "One of the goals the capabilities list"
+                  },
+                  "budget": {
+                    "$ref": "#/components/schemas/AdsBudget"
+                  },
+                  "schedule": {
+                    "type": "object",
+                    "properties": {
+                      "startTime": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "endTime": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    }
+                  },
+                  "targeting": {
+                    "$ref": "#/components/schemas/AdsTargeting"
+                  },
+                  "declarations": {
+                    "type": "object",
+                    "description": "The answers to the ad network's declarations (`declarations` of the capabilities)",
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "conversion": {
+                    "type": "object",
+                    "description": "What `LEADS` and `SALES` count",
+                    "properties": {
+                      "eventId": {
+                        "type": "string"
+                      },
+                      "leadFormId": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "activate": {
+                    "type": "boolean",
+                    "description": "`true` starts delivering once created, `false` leaves it paused"
+                  },
+                  "creative": {
+                    "$ref": "#/components/schemas/AdsCreative"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "Why, in one sentence, for whoever approves it"
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "description": "The same key returns the change it already made instead of a second one. Letters, digits and `_ . : -`"
+                  },
+                  "findingId": {
+                    "type": "string",
+                    "description": "The `id` of the account check finding this change answers"
+                  }
+                }
+              },
+              "example": {
+                "name": "Spring sale",
+                "goal": "TRAFFIC",
+                "budget": {
+                  "type": "DAILY",
+                  "amount": 25
+                },
+                "schedule": {
+                  "startTime": "2027-02-01T00:00:00.000Z"
+                },
+                "targeting": {
+                  "locations": [
+                    {
+                      "id": "US",
+                      "name": "United States",
+                      "type": "country"
+                    }
+                  ],
+                  "ageMin": 18,
+                  "ageMax": 45
+                },
+                "creative": {
+                  "identityId": "100000000000000",
+                  "text": "20% off everything this week",
+                  "headline": "Spring sale",
+                  "link": "https://example.com/sale",
+                  "media": [
+                    "f3a1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+                  ]
+                },
+                "activate": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The change. `status` says whether it was applied or waits for approval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the ad network does not support it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ad account not found, or ads are not turned on for the organization (`ADS_DISABLED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The connection to the ad network must be connected again in Postiz (`TOKEN_EXPIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The ad network is rate limiting, try again later (`RATE_LIMITED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Over the spend limit of the ad account (`OVER_LIMIT`), or only a person may change it (`PROTECTED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ads/accounts/{id}/changes/ad": {
+      "post": {
+        "tags": [
+          "Ads"
+        ],
+        "summary": "Create an ad",
+        "description": "Proposes a new ad in an ad set that already exists. The ad set keeps its budget, schedule and audience.",
+        "operationId": "proposeAdsAd",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the ad account, from List Ad Accounts",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "adSetId",
+                  "creative",
+                  "activate"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "adSetId": {
+                    "type": "string",
+                    "description": "The ad network's ID of the ad set, from List Campaigns with level `ADSET`"
+                  },
+                  "creative": {
+                    "$ref": "#/components/schemas/AdsCreative"
+                  },
+                  "activate": {
+                    "type": "boolean",
+                    "description": "`true` turns the ad on once created, `false` leaves it paused. Ad networks whose ads have no status of their own ignore it"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "Why, in one sentence, for whoever approves it"
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "description": "The same key returns the change it already made instead of a second one. Letters, digits and `_ . : -`"
+                  },
+                  "findingId": {
+                    "type": "string",
+                    "description": "The `id` of the account check finding this change answers"
+                  }
+                }
+              },
+              "example": {
+                "name": "Spring sale - video",
+                "adSetId": "120210000000000003",
+                "creative": {
+                  "identityId": "100000000000000",
+                  "text": "20% off everything this week",
+                  "headline": "Spring sale",
+                  "link": "https://example.com/sale",
+                  "media": [
+                    "f3a1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+                  ]
+                },
+                "activate": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The change. `status` says whether it was applied or waits for approval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsChange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the ad network does not support it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ad account not found, or ads are not turned on for the organization (`ADS_DISABLED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The connection to the ad network must be connected again in Postiz (`TOKEN_EXPIRED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The ad network is rate limiting, try again later (`RATE_LIMITED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Over the spend limit of the ad account (`OVER_LIMIT`), or only a person may change it (`PROTECTED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5859,6 +8534,556 @@
                 "createdAt": {
                   "type": "string",
                   "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      },
+      "AdsError": {
+        "type": "object",
+        "description": "A refusal, as words and as data",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Why it could not be done"
+          },
+          "code": {
+            "type": "string",
+            "description": "For example `INVALID`, `NOT_FOUND`, `NOT_SUPPORTED`, `OVER_LIMIT`, `PROTECTED`, `TOKEN_EXPIRED`, `RATE_LIMITED`, `UNAVAILABLE` or `ADS_DISABLED`"
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "`true` when the same request can be tried again later (`RATE_LIMITED`, `UNAVAILABLE`)"
+          },
+          "validValues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What is accepted instead, when the refusal is about a value"
+          }
+        }
+      },
+      "AdsMoney": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "description": "In the currency's main units"
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO code of the ad account's currency"
+          }
+        }
+      },
+      "AdsMetrics": {
+        "type": "object",
+        "description": "The numbers of an ad account, campaign, ad set or ad. A field the ad network does not give is left out.",
+        "properties": {
+          "spend": {
+            "type": "number"
+          },
+          "impressions": {
+            "type": "number"
+          },
+          "reach": {
+            "type": "number"
+          },
+          "clicks": {
+            "type": "number"
+          },
+          "ctr": {
+            "type": "number",
+            "description": "A percent"
+          },
+          "cpc": {
+            "type": "number"
+          },
+          "cpm": {
+            "type": "number"
+          },
+          "frequency": {
+            "type": "number"
+          },
+          "linkClicks": {
+            "type": "number"
+          },
+          "videoViews": {
+            "type": "number"
+          },
+          "actions": {
+            "type": "array",
+            "description": "What people did, by type",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "LINK_CLICK",
+                    "LANDING_PAGE_VIEW",
+                    "VIDEO_VIEW",
+                    "ENGAGEMENT",
+                    "LEAD",
+                    "PURCHASE",
+                    "ADD_TO_CART",
+                    "CHECKOUT",
+                    "REGISTRATION",
+                    "APP_INSTALL",
+                    "CONVERSION"
+                  ]
+                },
+                "count": {
+                  "type": "number"
+                },
+                "value": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "results": {
+            "type": "number",
+            "description": "What the campaign optimizes for"
+          },
+          "resultType": {
+            "type": "string",
+            "description": "The action type of `results`, or `REACH` or `IMPRESSION`"
+          },
+          "costPerResult": {
+            "type": "number"
+          },
+          "conversionValue": {
+            "type": "number"
+          },
+          "roas": {
+            "type": "number"
+          },
+          "attribution": {
+            "type": "object",
+            "description": "How conversions are counted",
+            "properties": {
+              "clickDays": {
+                "type": "number"
+              },
+              "viewDays": {
+                "type": "number"
+              },
+              "label": {
+                "type": "string",
+                "description": "For example \"7-day click, 1-day view\""
+              }
+            }
+          },
+          "currency": {
+            "type": "string"
+          }
+        }
+      },
+      "AdsEntity": {
+        "type": "object",
+        "description": "A campaign, ad set or ad",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The ad network's ID"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "CAMPAIGN",
+              "ADSET",
+              "AD"
+            ]
+          },
+          "parentId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "platformStatus": {
+            "type": "string",
+            "description": "The ad network's own status"
+          },
+          "delivery": {
+            "type": "object",
+            "description": "Whether it really delivers",
+            "properties": {
+              "switch": {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  "ON",
+                  "OFF",
+                  null
+                ],
+                "description": "The advertiser's own on/off. `null` when it can not be switched"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "ACTIVE",
+                  "OFF",
+                  "SCHEDULED",
+                  "IN_REVIEW",
+                  "REJECTED",
+                  "NOT_DELIVERING",
+                  "COMPLETED",
+                  "DRAFT",
+                  "ARCHIVED",
+                  "DELETED"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "PARENT_OFF",
+                  "ENDED",
+                  "BUDGET_SPENT",
+                  "BILLING",
+                  "POLICY",
+                  "ACCOUNT",
+                  "OTHER"
+                ],
+                "description": "Why it does not deliver"
+              },
+              "text": {
+                "type": "string",
+                "description": "The ad network's own words"
+              },
+              "learning": {
+                "type": "string",
+                "enum": [
+                  "LEARNING",
+                  "LIMITED",
+                  "DONE"
+                ]
+              }
+            }
+          },
+          "dailyBudget": {
+            "$ref": "#/components/schemas/AdsMoney"
+          },
+          "lifetimeBudget": {
+            "$ref": "#/components/schemas/AdsMoney"
+          },
+          "startTime": {
+            "type": "string"
+          },
+          "stopTime": {
+            "type": "string"
+          },
+          "goal": {
+            "type": "string"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/AdsMetrics"
+          },
+          "creative": {
+            "type": "object",
+            "description": "Only with `includeCreative=true`, on ads: what the ad shows"
+          }
+        }
+      },
+      "AdsChange": {
+        "type": "object",
+        "description": "A change made to ads through Postiz",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "adAccountId": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string",
+            "description": "The ad network"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "PAUSE",
+              "ACTIVATE",
+              "SET_BUDGET",
+              "ARCHIVE",
+              "BOOST_POST",
+              "CREATE_CAMPAIGN",
+              "CREATE_AD",
+              "DUPLICATE",
+              "UPDATE",
+              "CREATE_AUDIENCE"
+            ]
+          },
+          "riskClass": {
+            "type": "string",
+            "enum": [
+              "REDUCES_SPEND",
+              "NO_SPEND",
+              "ADDS_SPEND",
+              "DESTRUCTIVE"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "WAITING_FOR_POST",
+              "PROPOSED",
+              "APPROVED",
+              "APPLYING",
+              "APPLIED",
+              "REJECTED",
+              "WITHDRAWN",
+              "EXPIRED",
+              "DRIFTED",
+              "FAILED"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "description": "The change in one sentence"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why, as whoever asked for it wrote"
+          },
+          "note": {
+            "type": "string",
+            "description": "An admin's reason for rejecting it"
+          },
+          "error": {
+            "type": "string",
+            "description": "Why it failed"
+          },
+          "createdByAgent": {
+            "type": "boolean",
+            "description": "`true` for changes made through the API or the MCP"
+          },
+          "agentName": {
+            "type": "string"
+          },
+          "createdByName": {
+            "type": "string"
+          },
+          "approvedByName": {
+            "type": "string"
+          },
+          "rejectedByName": {
+            "type": "string"
+          },
+          "groupId": {
+            "type": "string",
+            "description": "Shared by the changes proposed together"
+          },
+          "findingId": {
+            "type": "string"
+          },
+          "undoOf": {
+            "type": "string"
+          },
+          "spend": {
+            "type": "object",
+            "description": "What it adds to the spend"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "result": {
+            "type": "object",
+            "description": "What the ad network created or changed"
+          },
+          "impact": {
+            "type": "object",
+            "description": "A week after it was applied: the numbers of the week before and after"
+          },
+          "approvalUrl": {
+            "type": "string",
+            "description": "In the answer to a proposal that waits for approval: the Postiz page where an admin approves it"
+          },
+          "repeated": {
+            "type": "boolean",
+            "description": "In the answer to a proposal: `true` when the `idempotencyKey` already made this change"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "approvedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "appliedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AdsBudget": {
+        "type": "object",
+        "required": [
+          "type",
+          "amount"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "DAILY",
+              "LIFETIME"
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "description": "In the ad account's currency, main units (10.5 is $10.50)"
+          }
+        }
+      },
+      "AdsTargetingOption": {
+        "type": "object",
+        "description": "An option found with the targeting search, passed back as it was returned",
+        "required": [
+          "id",
+          "name",
+          "type"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        }
+      },
+      "AdsTargeting": {
+        "type": "object",
+        "required": [
+          "locations"
+        ],
+        "properties": {
+          "locations": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/AdsTargetingOption"
+            },
+            "minItems": 1
+          },
+          "ageMin": {
+            "type": "integer",
+            "minimum": 13,
+            "maximum": 65
+          },
+          "ageMax": {
+            "type": "integer",
+            "minimum": 13,
+            "maximum": 65
+          },
+          "genders": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "male",
+                "female"
+              ]
+            }
+          },
+          "interests": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/AdsTargetingOption"
+            }
+          },
+          "excludedLocations": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/AdsTargetingOption"
+            }
+          },
+          "audiences": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/AdsTargetingOption"
+            },
+            "description": "Saved audiences, from the targeting search with type `audience`"
+          },
+          "excludedAudiences": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/AdsTargetingOption"
+            }
+          }
+        }
+      },
+      "AdsCreative": {
+        "type": "object",
+        "required": [
+          "identityId",
+          "text",
+          "media"
+        ],
+        "properties": {
+          "identityId": {
+            "type": "string",
+            "description": "Who the ad runs as, an `id` of the `identities` of the capabilities"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "headline": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "link": {
+            "type": "string",
+            "format": "uri"
+          },
+          "callToAction": {
+            "type": "string",
+            "description": "One of the calls to action of the capabilities"
+          },
+          "media": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string"
+            },
+            "description": "IDs from the media library. More than one makes a carousel, where the ad network allows it"
+          },
+          "cards": {
+            "type": "array",
+            "maxItems": 10,
+            "description": "A carousel's cards, in the order of `media`",
+            "items": {
+              "type": "object",
+              "properties": {
+                "headline": {
+                  "type": "string"
+                },
+                "link": {
+                  "type": "string",
+                  "format": "uri"
                 }
               }
             }

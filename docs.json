@@ -367,6 +367,31 @@
             ]
           },
           {
+            "group": "Ads",
+            "pages": [
+              "public-api/ads/accounts",
+              "public-api/ads/connect",
+              "public-api/ads/capabilities",
+              "public-api/ads/results",
+              "public-api/ads/check",
+              "public-api/ads/campaigns",
+              "public-api/ads/targeting",
+              "public-api/ads/limit",
+              "public-api/ads/history",
+              "public-api/ads/changes",
+              "public-api/ads/change",
+              "public-api/ads/status",
+              "public-api/ads/batch-status",
+              "public-api/ads/budget",
+              "public-api/ads/update",
+              "public-api/ads/duplicate",
+              "public-api/ads/lookalike",
+              "public-api/ads/promote",
+              "public-api/ads/campaign",
+              "public-api/ads/ad"
+            ]
+          },
+          {
             "group": "Analytics",
             "pages": [
               "public-api/analytics/platform",
@@ -457,6 +482,7 @@
               "cli/analytics",
               "cli/media-upload",
               "cli/clipping",
+              "cli/ads",
               "cli/platform-examples",
               "self-host/cli-auth-server"
             ]

@@ -1,0 +1,11 @@
+---
+title: 'Promote a Post'
+openapi: 'POST /ads/accounts/{id}/changes/boost'
+icon: 'rocket'
+---
+
+The channel of the post must be on the ad network of the ad account: a Facebook or Instagram post with a Meta ad account, for example. `networks[].channels` of [List Ad Accounts](/public-api/ads/accounts) says which channels an ad network promotes.
+
+Use the goals listed under `boost.goals` of the [capabilities](/public-api/ads/capabilities), answer every declaration they list, and take the locations from [Search Targeting](/public-api/ads/targeting).
+
+The campaign is created paused unless `activate` is `true`. A promotion that starts spending may wait for an admin, see [how changes are applied](/public-api/ads/status). A scheduled post is promoted once it is published.

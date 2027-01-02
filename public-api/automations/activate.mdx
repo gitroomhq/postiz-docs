@@ -1,0 +1,9 @@
+---
+title: 'Activate or Pause an Automation'
+openapi: 'PUT /automations/{id}/activate'
+icon: 'toggle-on'
+---
+
+`status: false` pauses the automation and `status: true` turns it on. A paused automation keeps its trigger, its texts, its channels and the posts it is attached to.
+
+Turning an automation on is refused with `402` when the plan does not include automations, and with `403` when automations are not turned on for the instance. Pausing always works.

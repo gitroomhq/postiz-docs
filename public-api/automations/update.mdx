@@ -1,0 +1,13 @@
+---
+title: 'Update an Automation'
+openapi: 'PUT /automations/{id}'
+icon: 'pen'
+---
+
+The body is the full automation, the same as in [Create an Automation](/public-api/automations/create), not a partial one. To change one field, load the automation with [Get an Automation](/public-api/automations/get), change the field and send everything back: a `reply`, `dm` or `channels` list that is left out is saved empty.
+
+<Warning>
+Two fields behave differently from create. `platform` must be the platform the automation was created with, another value is refused with `400`. `activated` is ignored: pause or turn on an automation with [Activate or Pause an Automation](/public-api/automations/activate).
+</Warning>
+
+The rules and the errors of the body are listed in [Create an Automation](/public-api/automations/create#errors).

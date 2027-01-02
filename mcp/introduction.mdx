@@ -52,6 +52,13 @@ sequenceDiagram
 | `videoStatusTool` | Check the status of a video generation |
 | `clippingTool` | Turn a long video from the media library into captioned vertical clips and draft posts |
 | `clippingStatusTool` | Check a clipping and get the finished clips |
+| `automationsListTool` | List the comment automations and the platforms that can run one |
+| `automationSaveTool` | Create a comment automation, change it, pause it or turn it back on |
+| `automationDeleteTool` | Delete a comment automation |
+| `postAutomationTool` | Set, change or remove the automation that answers the comments of a post |
+| `postAutomationRunsTool` | Show which automation a post uses and the comments it answered |
+
+The five automation tools are listed only when automations are turned on for the instance, and only on the general endpoints under [Connecting](#connecting), not on the MCP endpoints of a single platform. An automation answers the people who comment on a post with a public reply, a private message or both, see [Create an Automation](/public-api/automations/create).
 
 ## Authentication
 
@@ -149,4 +156,4 @@ The MCP server starts as part of the Postiz backend and is reachable at `/mcp` (
 
 ### Can MCP read or reply to comments?
 
-Not today. The current tool set is read-only on integrations and write-only on posts/media. There is no `getComments` or `replyToComment` exposed via MCP. Comment replies must be triggered through the Postiz UI.
+Not directly. There is no `getComments` or `replyToComment` tool, so an agent cannot read a comment thread or write a single reply itself. When automations are turned on for the instance, an agent can set up a comment automation with `automationSaveTool` that answers matching comments with a public reply, a private message or both, and read who it answered on a post with `postAutomationRunsTool`.

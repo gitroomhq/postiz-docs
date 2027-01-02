@@ -1,0 +1,72 @@
+---
+title: 'Create an Automation'
+openapi: 'POST /automations'
+icon: 'plus'
+---
+
+An automation answers the people who comment on a post: with a public reply to the comment, a private message to the commenter, or both. It belongs to one platform, and it is live as soon as it is created unless `activated` is `false`.
+
+## Platforms
+
+[List Automation Platforms](/public-api/automations/types) returns the platforms that can run automations on the instance, and the actions each one supports. Pass one of its `identifier` values as `platform`. The platform of an automation can not be changed afterwards.
+
+Today these platforms define automation actions: Facebook Page (`facebook`), Instagram (`instagram`) and Instagram Standalone (`instagram-standalone`). Read the list from the endpoint instead of hard-coding it: it is empty when automations are not turned on for the instance, and creating an automation then fails with `403`.
+
+## Trigger
+
+`trigger.match` decides which comments are answered:
+
+| `match` | A comment is answered when |
+|---|---|
+| `any` | Always, every comment is answered. `keywords` can be an empty list |
+| `contains` | One of the `keywords` appears anywhere in the comment |
+| `word` | One of the `keywords` appears in the comment as a whole word |
+| `exact` | The whole comment is one of the `keywords` |
+
+Every mode except `any` needs at least one keyword. A comment that has one of the `exclude` entries is not answered, whatever the mode. Both lists take up to 50 entries of up to 100 characters each.
+
+## Reply and private message
+
+- `reply` holds the texts of the public reply under the comment.
+- `dm` holds the texts of the private message to the person who commented.
+
+At least one of the two must have a text, and an automation with both sends both. Each list takes up to 20 texts, and one is picked at random every time, so the answers do not all read the same.
+
+Each text is limited to the `maxLength` of its action in [List Automation Platforms](/public-api/automations/types). A platform that lacks one of the two actions refuses an automation that uses it. When `linksClickable` is `false` for an action, the platform shows links in that message as plain text.
+
+## Where it runs
+
+An automation runs in two places:
+
+- **On the posts it is attached to.** Pass its `id` as `automationId` on a post in [Create Post](/public-api/posts/create), or attach it later with [Set Post Automation](/public-api/posts/set-automation). This works for a scheduled post, a draft and a published post. A post has one automation at a time.
+- **On whole channels.** Every post of the channels listed in `channels` that has no automation of its own is answered by this automation. The IDs are integration IDs from [List Integrations](/public-api/integrations/list), of the same platform as the automation. IDs that are not channels of your organization on that platform are left out without an error.
+
+With an empty `channels` list the automation only runs on the posts it is attached to.
+
+<Note>
+A channel that was connected before automations existed has to be reconnected in Postiz to grant the messaging permissions. Until then nothing is sent from it.
+</Note>
+
+## Plan and allowance
+
+On Postiz Cloud the plan has to include automations, otherwise creating, updating or turning on an automation is refused with `402`. Each plan has a monthly number of automation runs: one run is one person answered on one post. An automation can still be edited when the runs of the month are used.
+
+An organization can have up to 100 automations.
+
+These endpoints do not count against the hourly [rate limit](/public-api/introduction#rate-limits), which applies to the create post endpoint only.
+
+## Errors
+
+| Status | Message | When |
+|---|---|---|
+| `400` | `Name is required` | `name` is only spaces |
+| `400` | `Add at least one keyword` | `match` is not `any` and `keywords` is empty |
+| `400` | `Add a reply, a private message or both` | Neither `reply` nor `dm` has a text |
+| `400` | `This platform does not support automations` | `platform` is not in [List Automation Platforms](/public-api/automations/types) |
+| `400` | `<platform> does not support private messages` or `<platform> does not support replies` | The platform lacks the action the texts are for |
+| `400` | `<action title> can have up to <n> characters` | A text is longer than the `maxLength` of its action |
+| `400` | `The platform of an automation can not be changed` | An update sent another `platform` |
+| `400` | `An organization can have up to 100 automations` | The organization already has 100 |
+| `402` | | The plan does not include automations |
+| `403` | `Automations are not available yet` | Automations are not turned on for the instance |
+| `404` | `Automation not found` | No automation of your organization has this ID |

@@ -1,0 +1,18 @@
+---
+title: 'Set Post Automation'
+openapi: 'PUT /posts/{id}/automation'
+icon: 'comment-dots'
+---
+
+Attaches an [automation](/public-api/automations/create) to a post, replaces the one it has, or removes it. It works for a scheduled post, a draft and a published post, and only the automation of the post changes.
+
+- The automation must be of the same platform as the channel of the post, otherwise the request is refused with `400`.
+- An empty string, `null` or a body without `automationId` removes the automation of the post.
+- A post created for several channels has a separate ID per channel, so call this once per post ID.
+- Pass the ID of the main post. The ID of one of its comments is refused with `400`.
+
+A new post can get its automation directly: every item of `posts` in [Create Post](/public-api/posts/create#comment-automation-automationid) accepts an `automationId`.
+
+<Note>
+A channel that was connected before automations existed has to be reconnected in Postiz to grant the messaging permissions. Until then nothing is sent from it.
+</Note>

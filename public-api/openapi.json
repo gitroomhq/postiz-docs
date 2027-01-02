@@ -57,6 +57,10 @@
     {
       "name": "Clipping",
       "description": "Turn long videos from the media library into short vertical clips"
+    },
+    {
+      "name": "Automations",
+      "description": "Answer the people who comment on a post with a public reply, a private message or both"
     }
   ],
   "paths": {
@@ -2000,6 +2004,191 @@
         }
       }
     },
+    "/posts/{id}/automation": {
+      "get": {
+        "tags": [
+          "Posts"
+        ],
+        "summary": "Get the automation of a post",
+        "description": "Returns the automation attached to the post and the last 50 comments an automation handled on it, most recent first, with how many comments are in each status. Works for a scheduled post, a draft and a published post.",
+        "operationId": "getPostAutomation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Post ID. A post created for several channels has a separate ID per channel",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The automation of the post and its runs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostAutomation"
+                },
+                "example": {
+                  "postId": "post-123",
+                  "automationId": "f3a1c2d4-5b6e-4f70-8a91-b2c3d4e5f607",
+                  "stats": {
+                    "queued": 0,
+                    "sent": 1,
+                    "failed": 0,
+                    "skipped": 1
+                  },
+                  "runs": [
+                    {
+                      "id": "9c2b7d10-44a1-4a0e-bf0a-6a1f6b0c2d33",
+                      "senderName": "jane.doe",
+                      "text": "Send me the guide please",
+                      "status": "SENT",
+                      "reason": null,
+                      "replied": true,
+                      "messaged": true,
+                      "createdAt": "2026-12-30T09:14:00.000Z"
+                    },
+                    {
+                      "id": "1e0d3c55-8f1b-4c2a-9d7e-2b9f0a4c5e66",
+                      "senderName": null,
+                      "text": "guide",
+                      "status": "SKIPPED",
+                      "reason": "The automation was turned off",
+                      "replied": false,
+                      "messaged": false,
+                      "createdAt": "2026-12-29T18:02:00.000Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The id belongs to a comment (pass the id of the main post)",
+            "content": {
+              "application/json": {
+                "example": {
+                  "statusCode": 400,
+                  "message": "This id belongs to a comment, pass the id of the main post"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Post not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "statusCode": 404,
+                  "message": "Post not found"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Posts"
+        ],
+        "summary": "Set the automation of a post",
+        "description": "Attaches an automation to the post, replaces the one it has, or removes it. A post has one automation at a time, and the automation must be of the same platform as the channel of the post. Only the automation of the post changes: the content, the settings, the attachments and the publish date are untouched. Works for a scheduled post, a draft and a published post.",
+        "operationId": "updatePostAutomation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Post ID. A post created for several channels has a separate ID per channel",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "automationId": {
+                    "type": "string",
+                    "nullable": true,
+                    "description": "ID of the automation the post uses. An empty string, `null` or leaving it out removes the automation of the post."
+                  }
+                }
+              },
+              "examples": {
+                "attach": {
+                  "summary": "Attach an automation",
+                  "value": {
+                    "automationId": "f3a1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+                  }
+                },
+                "remove": {
+                  "summary": "Remove the automation of the post",
+                  "value": {
+                    "automationId": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The automation of the post was updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "postId": {
+                      "type": "string"
+                    },
+                    "automationId": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "The automation the post uses now, `null` when it has none"
+                    }
+                  }
+                },
+                "example": {
+                  "postId": "post-123",
+                  "automationId": "f3a1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The id belongs to a comment (pass the id of the main post), or the automation was not found, is of another platform than the channel of the post, or automations are not turned on for this instance",
+            "content": {
+              "application/json": {
+                "example": {
+                  "statusCode": 400,
+                  "message": "Automation not found, or it is of another platform than this post"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Post not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "statusCode": 404,
+                  "message": "Post not found"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/analytics/{integration}": {
       "get": {
         "tags": [
@@ -2825,6 +3014,556 @@
           }
         }
       }
+    },
+    "/automations/types": {
+      "get": {
+        "tags": [
+          "Automations"
+        ],
+        "summary": "List automation platforms",
+        "description": "Returns the platforms that can run automations and the actions each one supports. Use an `identifier` as the `platform` of an automation, and the `maxLength` of an action as the limit of its texts. The list is empty when automations are not turned on for the instance.",
+        "operationId": "listAutomationTypes",
+        "responses": {
+          "200": {
+            "description": "The platforms that can run automations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AutomationType"
+                  }
+                },
+                "example": [
+                  {
+                    "identifier": "instagram",
+                    "name": "Instagram",
+                    "actions": [
+                      {
+                        "type": "reply",
+                        "title": "Reply to the comment",
+                        "description": "A public reply under the comment",
+                        "maxLength": 2200,
+                        "linksClickable": false
+                      },
+                      {
+                        "type": "dm",
+                        "title": "Send a DM",
+                        "description": "A private message to the person who commented",
+                        "maxLength": 1000,
+                        "linksClickable": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/automations": {
+      "get": {
+        "tags": [
+          "Automations"
+        ],
+        "summary": "List automations",
+        "description": "Returns the automations of your organization, most recent first, with how many comments each one handled in the last 30 days.",
+        "operationId": "listAutomations",
+        "responses": {
+          "200": {
+            "description": "The automations of the organization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AutomationListItem"
+                  }
+                },
+                "example": [
+                  {
+                    "id": "f3a1c2d4-5b6e-4f70-8a91-b2c3d4e5f607",
+                    "name": "Send the guide",
+                    "platform": "instagram",
+                    "activated": true,
+                    "createdAt": "2026-12-28T08:00:00.000Z",
+                    "channels": [],
+                    "trigger": {
+                      "match": "word",
+                      "keywords": [
+                        "guide"
+                      ],
+                      "exclude": [
+                        "spam"
+                      ]
+                    },
+                    "reply": [
+                      "Sent you a message!",
+                      "Check your inbox"
+                    ],
+                    "dm": [
+                      "Here is the guide: https://example.com/guide"
+                    ],
+                    "stats": {
+                      "sent": 42,
+                      "failed": 1,
+                      "skipped": 3
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Automations"
+        ],
+        "summary": "Create an automation",
+        "description": "Creates an automation for one platform. It is live right away unless `activated` is `false`. It runs on the posts it is attached to, and on every post of the channels in `channels` that has no automation of its own.",
+        "operationId": "createAutomation",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutomationRequest"
+              },
+              "examples": {
+                "keyword": {
+                  "summary": "Reply and private message on a keyword",
+                  "value": {
+                    "name": "Send the guide",
+                    "platform": "instagram",
+                    "trigger": {
+                      "match": "word",
+                      "keywords": [
+                        "guide"
+                      ],
+                      "exclude": [
+                        "spam"
+                      ]
+                    },
+                    "reply": [
+                      "Sent you a message!",
+                      "Check your inbox"
+                    ],
+                    "dm": [
+                      "Here is the guide: https://example.com/guide"
+                    ]
+                  }
+                },
+                "channel": {
+                  "summary": "Reply to every comment on every post of a channel, created paused",
+                  "value": {
+                    "name": "Thank every commenter",
+                    "platform": "instagram",
+                    "trigger": {
+                      "match": "any",
+                      "keywords": []
+                    },
+                    "reply": [
+                      "Thank you for the comment!"
+                    ],
+                    "channels": [
+                      "your-instagram-integration-id"
+                    ],
+                    "activated": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Automation created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "ID of the automation"
+                    }
+                  }
+                },
+                "example": {
+                  "id": "f3a1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body failed validation, or one of: `Name is required`, `Add at least one keyword`, `Add a reply, a private message or both`, `This platform does not support automations`, `<platform> does not support private messages` (or `replies`), `<action title> can have up to <n> characters`, `An organization can have up to 100 automations`",
+            "content": {
+              "application/json": {
+                "example": {
+                  "statusCode": 400,
+                  "message": "Add a reply, a private message or both"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The plan of the organization does not include automations",
+            "content": {
+              "application/json": {
+                "example": {
+                  "statusCode": 402,
+                  "message": "Automations are not included in your subscription. Please upgrade your subscription to use automations."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Automations are not turned on for this instance",
+            "content": {
+              "application/json": {
+                "example": {
+                  "statusCode": 403,
+                  "message": "Automations are not available yet"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/automations/{id}": {
+      "get": {
+        "tags": [
+          "Automations"
+        ],
+        "summary": "Get an automation",
+        "description": "Returns one automation by its ID.",
+        "operationId": "getAutomation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the automation",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The automation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Automation"
+                },
+                "example": {
+                  "id": "f3a1c2d4-5b6e-4f70-8a91-b2c3d4e5f607",
+                  "name": "Send the guide",
+                  "platform": "instagram",
+                  "activated": true,
+                  "channels": [],
+                  "trigger": {
+                    "match": "word",
+                    "keywords": [
+                      "guide"
+                    ],
+                    "exclude": [
+                      "spam"
+                    ]
+                  },
+                  "reply": [
+                    "Sent you a message!",
+                    "Check your inbox"
+                  ],
+                  "dm": [
+                    "Here is the guide: https://example.com/guide"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Automation not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "statusCode": 404,
+                  "message": "Automation not found"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Automations"
+        ],
+        "summary": "Update an automation",
+        "description": "Replaces the name, the trigger, the texts and the channels of an automation. The body is the full automation, not a partial one: a list that is left out is saved empty. The `platform` must be the one the automation was created with, and `activated` is ignored, use [Activate or Pause an Automation](/public-api/automations/activate) to change it.",
+        "operationId": "updateAutomation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the automation",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutomationRequest"
+              },
+              "example": {
+                "name": "Send the guide",
+                "platform": "instagram",
+                "trigger": {
+                  "match": "word",
+                  "keywords": [
+                    "guide"
+                  ],
+                  "exclude": [
+                    "spam"
+                  ]
+                },
+                "reply": [
+                  "Sent you a message!",
+                  "Check your inbox"
+                ],
+                "dm": [
+                  "Here is the guide: https://example.com/guide"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Automation updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "ID of the automation"
+                    }
+                  }
+                },
+                "example": {
+                  "id": "f3a1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body failed validation, or one of: `Name is required`, `Add at least one keyword`, `Add a reply, a private message or both`, `This platform does not support automations`, `<platform> does not support private messages` (or `replies`), `<action title> can have up to <n> characters`, `The platform of an automation can not be changed`",
+            "content": {
+              "application/json": {
+                "example": {
+                  "statusCode": 400,
+                  "message": "The platform of an automation can not be changed"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The plan of the organization does not include automations",
+            "content": {
+              "application/json": {
+                "example": {
+                  "statusCode": 402,
+                  "message": "Automations are not included in your subscription. Please upgrade your subscription to use automations."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Automations are not turned on for this instance",
+            "content": {
+              "application/json": {
+                "example": {
+                  "statusCode": 403,
+                  "message": "Automations are not available yet"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Automation not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "statusCode": 404,
+                  "message": "Automation not found"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Automations"
+        ],
+        "summary": "Delete an automation",
+        "description": "Deletes an automation. It stops answering comments on every post and channel it ran on. The replies and private messages it already sent stay where they are. The deletion cannot be undone.",
+        "operationId": "deleteAutomation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the automation",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Automation deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "ID of the automation"
+                    }
+                  }
+                },
+                "example": {
+                  "id": "f3a1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Automation not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "statusCode": 404,
+                  "message": "Automation not found"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/automations/{id}/activate": {
+      "put": {
+        "tags": [
+          "Automations"
+        ],
+        "summary": "Activate or pause an automation",
+        "description": "Pauses an automation or turns it back on. A paused automation answers no comments and keeps its trigger, texts, channels and posts.",
+        "operationId": "changeAutomationActivation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the automation",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "boolean",
+                    "description": "`false` pauses the automation, `true` turns it on"
+                  }
+                }
+              },
+              "example": {
+                "status": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Automation status updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "ID of the automation"
+                    }
+                  }
+                },
+                "example": {
+                  "id": "f3a1c2d4-5b6e-4f70-8a91-b2c3d4e5f607"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`status` is missing or not a boolean"
+          },
+          "402": {
+            "description": "Turning on only: the plan of the organization does not include automations",
+            "content": {
+              "application/json": {
+                "example": {
+                  "statusCode": 402,
+                  "message": "Automations are not included in your subscription. Please upgrade your subscription to use automations."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Turning on only: automations are not turned on for this instance",
+            "content": {
+              "application/json": {
+                "example": {
+                  "statusCode": 403,
+                  "message": "Automations are not available yet"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Automation not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "statusCode": 404,
+                  "message": "Automation not found"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3075,6 +3814,11 @@
             "description": "Something the user should know about a published post (the same message shown on the post in the calendar). For example, Reddit can publish an image or video post without returning its link: `releaseURL` then points to the subreddit and the post's comments are not posted. `null` otherwise.",
             "example": "Reddit published this post but did not tell us its link, so it links to the subreddit and any comments were not posted."
           },
+          "automationId": {
+            "type": "string",
+            "nullable": true,
+            "description": "ID of the automation attached to the post, see [Get Post Automation](/public-api/posts/automation). `null` when the post has none of its own."
+          },
           "attachments": {
             "type": "array",
             "description": "Only present when includeAttachments=true. The media attached to the post, in order (an empty array for a post without media). Pass them as the image of a new post to reuse the same media on another channel without re-uploading. Creating a post requires an id on every image, so an attachment listed without an id (possible on some older posts) cannot be reused this way.",
@@ -3202,6 +3946,10 @@
           "group": {
             "type": "string",
             "description": "Group ID for related posts"
+          },
+          "automationId": {
+            "type": "string",
+            "description": "ID of an automation that answers the comments of this post, see [Create an Automation](/public-api/automations/create). An ID of another organization, of another platform than the channel, or of a deleted automation is ignored: the post is created without an automation."
           },
           "settings": {
             "oneOf": [
@@ -4748,6 +5496,371 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ClippingClip"
+            }
+          }
+        }
+      },
+      "AutomationType": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "Platform identifier, the `platform` of an automation"
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name of the platform"
+          },
+          "actions": {
+            "type": "array",
+            "description": "What an automation can do on this platform",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "reply",
+                    "dm"
+                  ],
+                  "description": "`reply`: a public reply to the comment. `dm`: a private message to the commenter."
+                },
+                "title": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "maxLength": {
+                  "type": "integer",
+                  "description": "The longest text this action accepts, in characters"
+                },
+                "linksClickable": {
+                  "type": "boolean",
+                  "description": "`false` when the platform shows links in this message as plain text"
+                }
+              }
+            }
+          }
+        }
+      },
+      "AutomationRequest": {
+        "type": "object",
+        "required": [
+          "name",
+          "platform",
+          "trigger"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Name of the automation"
+          },
+          "platform": {
+            "type": "string",
+            "description": "An `identifier` from [List Automation Platforms](/public-api/automations/types). It can not be changed on update."
+          },
+          "trigger": {
+            "type": "object",
+            "required": [
+              "match",
+              "keywords"
+            ],
+            "properties": {
+              "match": {
+                "type": "string",
+                "enum": [
+                  "any",
+                  "contains",
+                  "word",
+                  "exact"
+                ],
+                "description": "How a comment is matched. `any`: every comment. `contains`: a keyword anywhere in the comment. `word`: a keyword as a whole word. `exact`: the whole comment is a keyword."
+              },
+              "keywords": {
+                "type": "array",
+                "maxItems": 50,
+                "description": "The keywords to look for. At least one is required unless `match` is `any`.",
+                "items": {
+                  "type": "string",
+                  "maxLength": 100
+                }
+              },
+              "exclude": {
+                "type": "array",
+                "maxItems": 50,
+                "description": "A comment with one of these is not answered.",
+                "items": {
+                  "type": "string",
+                  "maxLength": 100
+                }
+              }
+            }
+          },
+          "reply": {
+            "type": "array",
+            "maxItems": 20,
+            "description": "Public reply texts, one is picked at random every time. Each text is limited to the `maxLength` of the `reply` action of the platform. At least one of `reply` and `dm` must have a text.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dm": {
+            "type": "array",
+            "maxItems": 20,
+            "description": "Private message texts, one is picked at random every time. Each text is limited to the `maxLength` of the `dm` action of the platform. At least one of `reply` and `dm` must have a text.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "channels": {
+            "type": "array",
+            "maxItems": 100,
+            "description": "Channel (integration) IDs of the same platform. The automation runs on every post of these channels that has no automation of its own. IDs that are not channels of the organization on that platform are left out. Empty or left out: it only runs on the posts it is attached to.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "activated": {
+            "type": "boolean",
+            "description": "Create only: the automation is live unless this is `false`. Ignored on update."
+          }
+        }
+      },
+      "Automation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string",
+            "description": "Platform identifier, see [List Automation Platforms](/public-api/automations/types)"
+          },
+          "activated": {
+            "type": "boolean",
+            "description": "`false` when the automation is paused"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The channel (integration) IDs it runs on for every post without an automation of its own. Empty when it only runs on the posts it is attached to."
+          },
+          "trigger": {
+            "type": "object",
+            "properties": {
+              "match": {
+                "type": "string",
+                "enum": [
+                  "any",
+                  "contains",
+                  "word",
+                  "exact"
+                ]
+              },
+              "keywords": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "exclude": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "reply": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The public reply texts"
+          },
+          "dm": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The private message texts"
+          }
+        }
+      },
+      "AutomationListItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string",
+            "description": "Platform identifier, see [List Automation Platforms](/public-api/automations/types)"
+          },
+          "activated": {
+            "type": "boolean",
+            "description": "`false` when the automation is paused"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The channel (integration) IDs it runs on for every post without an automation of its own. Empty when it only runs on the posts it is attached to."
+          },
+          "trigger": {
+            "type": "object",
+            "properties": {
+              "match": {
+                "type": "string",
+                "enum": [
+                  "any",
+                  "contains",
+                  "word",
+                  "exact"
+                ]
+              },
+              "keywords": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "exclude": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "reply": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The public reply texts"
+          },
+          "dm": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The private message texts"
+          },
+          "stats": {
+            "type": "object",
+            "description": "The comments it handled in the last 30 days, by status",
+            "properties": {
+              "sent": {
+                "type": "integer",
+                "description": "Comments that were answered"
+              },
+              "failed": {
+                "type": "integer",
+                "description": "Comments where sending failed"
+              },
+              "skipped": {
+                "type": "integer",
+                "description": "Comments that were not answered"
+              }
+            }
+          }
+        }
+      },
+      "PostAutomation": {
+        "type": "object",
+        "properties": {
+          "postId": {
+            "type": "string"
+          },
+          "automationId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The automation attached to the post, `null` when it has none of its own"
+          },
+          "stats": {
+            "type": "object",
+            "description": "All the comments handled on the post, by status",
+            "properties": {
+              "queued": {
+                "type": "integer",
+                "description": "Waiting to be answered"
+              },
+              "sent": {
+                "type": "integer",
+                "description": "Answered"
+              },
+              "failed": {
+                "type": "integer",
+                "description": "Sending failed"
+              },
+              "skipped": {
+                "type": "integer",
+                "description": "Not answered"
+              }
+            }
+          },
+          "runs": {
+            "type": "array",
+            "description": "The last 50 comments handled on the post, most recent first",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "senderName": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "Name of the person who commented"
+                },
+                "text": {
+                  "type": "string",
+                  "description": "The comment"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "QUEUED",
+                    "SENT",
+                    "FAILED",
+                    "SKIPPED"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "Why it failed or was skipped, `null` otherwise"
+                },
+                "replied": {
+                  "type": "boolean",
+                  "description": "`true` when a public reply was sent"
+                },
+                "messaged": {
+                  "type": "boolean",
+                  "description": "`true` when a private message was sent"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
             }
           }
         }

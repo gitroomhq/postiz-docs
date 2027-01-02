@@ -1,0 +1,11 @@
+---
+title: 'List Automation Platforms'
+openapi: 'GET /automations/types'
+icon: 'layer-group'
+---
+
+Call this before [creating an automation](/public-api/automations/create): the `identifier` is the `platform` of the automation, and the `maxLength` of each action is the limit of the `reply` and `dm` texts on that platform.
+
+A platform lists only the actions it supports. `reply` is a public reply to the comment and `dm` is a private message to the commenter.
+
+An empty list means automations are not turned on for the instance.

@@ -349,7 +349,21 @@
               "public-api/posts/update-release-id",
               "public-api/posts/change-status",
               "public-api/posts/settings",
-              "public-api/posts/attachments"
+              "public-api/posts/attachments",
+              "public-api/posts/automation",
+              "public-api/posts/set-automation"
+            ]
+          },
+          {
+            "group": "Automations",
+            "pages": [
+              "public-api/automations/create",
+              "public-api/automations/types",
+              "public-api/automations/list",
+              "public-api/automations/get",
+              "public-api/automations/update",
+              "public-api/automations/activate",
+              "public-api/automations/delete"
             ]
           },
           {
